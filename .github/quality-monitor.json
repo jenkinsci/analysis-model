@@ -70,6 +70,19 @@
       "sourcePath": "src/main/java",
       "pattern": "**/target/site/jacoco/jacoco.xml"
     } ]
+  }, {
+    "name": "Mutation Coverage",
+    "tools": [ {
+      "id": "pit",
+      "metric": "mutation",
+      "sourcePath": "src/main/java",
+      "pattern": "**/target/pit-reports/mutations.xml"
+    }, {
+      "id": "pit",
+      "metric": "test-strength",
+      "sourcePath": "src/main/java",
+      "pattern": "**/target/pit-reports/mutations.xml"
+    } ]
   } ],
   "metrics": {
     "name": "Software Metrics",
