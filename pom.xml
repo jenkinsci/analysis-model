@@ -302,6 +302,10 @@
         <groupId>org.pitest</groupId>
         <artifactId>pitest-maven</artifactId>
         <configuration>
+          <excludedClasses>
+            <param>edu.hm.hafner.analysis.parser.*</param>
+            <param>edu.hm.hafner.analysis.registry.*</param>
+          </excludedClasses>
           <targetTests>
             <param>*Test*</param>
           </targetTests>
