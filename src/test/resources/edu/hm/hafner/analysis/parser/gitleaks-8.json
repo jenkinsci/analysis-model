@@ -1,0 +1,42 @@
+[
+ {
+  "RuleID": "aws-access-token",
+  "Description": "Identified a pattern that may indicate AWS credentials, risking unauthorized cloud resource access and data breaches on AWS platforms.",
+  "StartLine": 3,
+  "EndLine": 3,
+  "StartColumn": 18,
+  "EndColumn": 37,
+  "Match": "REDACTED",
+  "Secret": "REDACTED",
+  "File": "config/aws.properties",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 4.121928,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "config/aws.properties:aws-access-token:3"
+ },
+ {
+  "RuleID": "private-key",
+  "Description": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption.",
+  "StartLine": 1,
+  "EndLine": 5,
+  "StartColumn": 1,
+  "EndColumn": 30,
+  "Match": "REDACTED",
+  "Secret": "REDACTED",
+  "File": "deploy/id_rsa",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 5.799134,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "deploy/id_rsa:private-key:1"
+ }
+]

@@ -28,6 +28,13 @@ public class GitleaksParser extends JsonIssueParser {
     private static final String LINE = "line";
     private static final String SEVERITY = "severity";
 
+    /* Gitleaks 8 names the properties of its report after the fields of its Go type. */
+    private static final String GITLEAKS_8_RULE_ID = "RuleID";
+    private static final String GITLEAKS_8_DESCRIPTION = "Description";
+    private static final String GITLEAKS_8_FILE = "File";
+    private static final String GITLEAKS_8_START_LINE = "StartLine";
+    private static final String GITLEAKS_8_END_LINE = "EndLine";
+
     @Override
     protected void parseJsonObject(final Report report, final JSONObject jsonReport, final IssueBuilder issueBuilder) {
         if (jsonReport.has(LEAKS)) {
@@ -49,15 +56,17 @@ public class GitleaksParser extends JsonIssueParser {
     }
 
     private Issue convertToIssue(final JSONObject leak, final IssueBuilder issueBuilder) {
-        var ruleId = firstNonBlank(leak, RULE_ID, RULE);
-        var description = leak.optString(DESCRIPTION, "");
-        var fileName = firstNonBlank(leak, FILE);
+        var ruleId = firstNonBlank(leak, GITLEAKS_8_RULE_ID, RULE_ID, RULE);
+        var description = firstNonBlank(leak, GITLEAKS_8_DESCRIPTION, DESCRIPTION);
+        var fileName = firstNonBlank(leak, GITLEAKS_8_FILE, FILE);
 
         issueBuilder.setType(StringUtils.defaultIfBlank(ruleId, "-"));
         issueBuilder.setMessage(StringUtils.defaultIfBlank(description, ruleId));
         issueBuilder.setFileName(fileName);
 
-        if (leak.has(START_LINE) || leak.has(END_LINE)) {
+        if (leak.has(GITLEAKS_8_START_LINE)) {
+            issueBuilder.setLineStart(leak.optInt(GITLEAKS_8_START_LINE)).setLineEnd(leak.optInt(GITLEAKS_8_END_LINE));
+        } else if (leak.has(START_LINE) || leak.has(END_LINE)) {
             issueBuilder.setLineStart(leak.optInt(START_LINE)).setLineEnd(leak.optInt(END_LINE));
         } else if (leak.has(LINE)) {
             var line = leak.optInt(LINE);

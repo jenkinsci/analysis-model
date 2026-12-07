@@ -80,6 +80,31 @@ class GitleaksParserTest extends AbstractParserTest {
     }
 
     @Test
+    void shouldParseReportOfGitleaks8() {
+        var report = parse("gitleaks-8.json");
+
+        try (var softly = new SoftAssertions()) {
+            softly.assertThat(report).hasSize(2).hasDuplicatesSize(0);
+            softly.assertThat(report.get(0))
+                    .hasFileName("config/aws.properties")
+                    .hasLineStart(3)
+                    .hasLineEnd(3)
+                    .hasType("aws-access-token")
+                    .hasMessage("Identified a pattern that may indicate AWS credentials, risking unauthorized cloud "
+                            + "resource access and data breaches on AWS platforms.")
+                    .hasSeverity(Severity.WARNING_NORMAL);
+            softly.assertThat(report.get(1))
+                    .hasFileName("deploy/id_rsa")
+                    .hasLineStart(1)
+                    .hasLineEnd(5)
+                    .hasType("private-key")
+                    .hasMessage("Identified a Private Key, which may compromise cryptographic security and "
+                            + "sensitive data encryption.")
+                    .hasSeverity(Severity.WARNING_NORMAL);
+        }
+    }
+
+    @Test
     void shouldProvideDescriptorMetadata() {
         var descriptor = new ParserRegistry().get("gitleaks");
 
