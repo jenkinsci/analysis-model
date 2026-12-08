@@ -521,4 +521,111 @@ class CargoAuditParserTest extends AbstractParserTest {
         assertThat(report).hasSize(1);
         assertThat(report.get(0)).hasSeverity(Severity.WARNING_NORMAL);
     }
+
+    @Test
+    void shouldParseCleanCargoAuditReport() {
+        var report = parseStringContent("""
+                {
+                  "database": {
+                    "advisory-count": 302,
+                    "last-commit": "7e4cbf6107145306ebb5002d66bcb98606a757fe",
+                    "last-updated": "2021-05-12T01:59:58Z"
+                  },
+                  "lockfile": {
+                    "dependency-count": 1
+                  },
+                  "settings": {
+                    "target_arch": null,
+                    "target_os": null,
+                    "severity": null,
+                    "ignore": [],
+                    "informational_warnings": ["unmaintained"]
+                  },
+                  "vulnerabilities": {
+                    "found": false,
+                    "count": 0,
+                    "list": []
+                  },
+                  "warnings": {}
+                }
+                """);
+
+        assertThat(report).isEmpty();
+    }
+
+    @Test
+    void shouldParseCargoAuditReportWithVulnerabilitiesList() {
+        var report = parseStringContent("""
+                {
+                  "database": {
+                    "advisory-count": 1098
+                  },
+                  "lockfile": {
+                    "dependency-count": 176
+                  },
+                  "vulnerabilities": {
+                    "found": true,
+                    "count": 2,
+                    "list": [
+                      {
+                        "advisory": {
+                          "id": "RUSTSEC-2026-0047",
+                          "package": "aws-lc-sys",
+                          "title": "PKCS7_verify Signature Validation Bypass in AWS-LC",
+                          "description": "Improper signature validation in PKCS7_verify().",
+                          "date": "2026-03-02",
+                          "cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+                          "url": "https://aws.amazon.com/security/security-bulletins/2026-005-AWS"
+                        },
+                        "versions": {
+                          "patched": [">=0.38.0"],
+                          "unaffected": ["<0.24.0"]
+                        },
+                        "package": {
+                          "name": "aws-lc-sys",
+                          "version": "0.36.0"
+                        }
+                      },
+                      {
+                        "advisory": {
+                          "id": "RUSTSEC-2024-0001",
+                          "package": "example-crate",
+                          "title": "Example issue",
+                          "description": "Details",
+                          "date": "2024-01-15",
+                          "cvss": null,
+                          "url": null
+                        }
+                      }
+                    ]
+                  },
+                  "warnings": {}
+                }
+                """);
+
+        assertThat(report).hasSize(2).hasDuplicatesSize(0);
+
+        assertThat(report.get(0))
+                .hasFileName("aws-lc-sys")
+                .hasType("RUSTSEC-2026-0047")
+                .hasMessage("PKCS7_verify Signature Validation Bypass in AWS-LC")
+                .hasSeverity(Severity.WARNING_NORMAL);
+        assertThat(report.get(0).getDescription())
+                .contains("Improper signature validation in PKCS7_verify().")
+                .contains("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N")
+                .contains("https://aws.amazon.com/security/security-bulletins/2026-005-AWS")
+                .contains("2026-03-02");
+
+        assertThat(report.get(1))
+                .hasFileName("example-crate")
+                .hasType("RUSTSEC-2024-0001")
+                .hasMessage("Example issue")
+                .hasSeverity(Severity.WARNING_NORMAL);
+        assertThat(report.get(1).getDescription())
+                .contains("Details")
+                .contains("2024-01-15")
+                .doesNotContain("CVSS:")
+                .doesNotContain("Reference:")
+                .doesNotContain("null");
+    }
 }

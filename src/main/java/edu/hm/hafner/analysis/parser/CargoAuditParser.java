@@ -9,6 +9,7 @@ import edu.hm.hafner.analysis.Issue;
 import edu.hm.hafner.analysis.IssueBuilder;
 import edu.hm.hafner.analysis.Report;
 import edu.hm.hafner.analysis.Severity;
+import edu.umd.cs.findbugs.annotations.CheckForNull;
 import j2html.tags.Text;
 import j2html.tags.UnescapedText;
 import java.io.Serial;
@@ -28,6 +29,7 @@ public class CargoAuditParser extends JsonIssueParser {
     private static final long serialVersionUID = 5329184956473295822L;
 
     private static final String VULNERABILITIES = "vulnerabilities";
+    private static final String LIST = "list";
     private static final String ADVISORY = "advisory";
     private static final String ID = "id";
     private static final String PACKAGE = "package";
@@ -40,14 +42,26 @@ public class CargoAuditParser extends JsonIssueParser {
 
     @Override
     protected void parseJsonObject(final Report report, final JSONObject jsonReport, final IssueBuilder issueBuilder) {
-        if (jsonReport.has(VULNERABILITIES)) {
-            var vulnerabilities = jsonReport.getJSONObject(VULNERABILITIES);
-            vulnerabilities.keys().forEachRemaining(key -> {
-                var vulnerability = vulnerabilities.getJSONObject(key);
-                if (vulnerability.has(ADVISORY)) {
-                    report.add(createIssue(issueBuilder, vulnerability));
-                }
-            });
+        var vulnerabilities = jsonReport.optJSONObject(VULNERABILITIES);
+        if (vulnerabilities == null) {
+            return;
+        }
+        var list = vulnerabilities.optJSONArray(LIST);
+        if (list != null) {
+            for (int i = 0; i < list.length(); i++) {
+                addVulnerability(report, issueBuilder, list.optJSONObject(i));
+            }
+            return;
+        }
+        vulnerabilities
+                .keys()
+                .forEachRemaining(key -> addVulnerability(report, issueBuilder, vulnerabilities.optJSONObject(key)));
+    }
+
+    private void addVulnerability(
+            final Report report, final IssueBuilder issueBuilder, @CheckForNull final JSONObject vulnerability) {
+        if (vulnerability != null && vulnerability.optJSONObject(ADVISORY) != null) {
+            report.add(createIssue(issueBuilder, vulnerability));
         }
     }
 
