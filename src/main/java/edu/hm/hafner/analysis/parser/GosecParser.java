@@ -6,6 +6,7 @@ import edu.hm.hafner.analysis.Report;
 import edu.hm.hafner.analysis.Severity;
 import java.io.Serial;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -71,9 +72,12 @@ public class GosecParser extends JsonIssueParser {
                 .setSeverity(severity)
                 .setDescription(createDescription(issue));
 
-        int line = issue.optInt(LINE, 0);
+        var lines = issue.optString(LINE, "").trim();
+        int separator = lines.indexOf('-');
+        int line = NumberUtils.toInt(separator < 0 ? lines : lines.substring(0, separator), 0);
         if (line > 0) {
-            issueBuilder.setLineStart(line).setLineEnd(line);
+            int lineEnd = separator < 0 ? line : NumberUtils.toInt(lines.substring(separator + 1), line);
+            issueBuilder.setLineStart(line).setLineEnd(Math.max(line, lineEnd));
             int column = issue.optInt(COLUMN, 0);
             if (column > 0) {
                 issueBuilder.setColumnStart(column).setColumnEnd(column);

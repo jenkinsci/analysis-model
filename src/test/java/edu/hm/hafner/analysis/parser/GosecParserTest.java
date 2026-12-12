@@ -140,6 +140,47 @@ class GosecParserTest extends AbstractParserTest {
     }
 
     @Test
+    void shouldParseLineRangeOfMultiLineFinding() {
+        var report = parseStringContent("""
+                {
+                  "Issues": [
+                    {
+                      "rule_id": "G201",
+                      "details": "SQL string formatting",
+                      "file": "db.go",
+                      "line": "36-39",
+                      "column": "5"
+                    }
+                  ]
+                }
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasFileName("db.go")
+                .hasLineStart(36)
+                .hasLineEnd(39)
+                .hasColumnStart(5)
+                .hasColumnEnd(5);
+    }
+
+    @Test
+    void shouldFallBackToSingleLineForMalformedRange() {
+        var report = parseStringContent("""
+                [
+                  {"details": "reversed", "file": "a.go", "line": "39-36"},
+                  {"details": "open end", "file": "b.go", "line": "12-"},
+                  {"details": "garbage", "file": "c.go", "line": "x-y"}
+                ]
+                """);
+
+        assertThat(report).hasSize(3);
+        assertThat(report.get(0)).hasLineStart(39).hasLineEnd(39);
+        assertThat(report.get(1)).hasLineStart(12).hasLineEnd(12);
+        assertThat(report.get(2)).hasLineStart(0).hasLineEnd(0);
+    }
+
+    @Test
     void shouldParseRootArray() {
         var report = parseStringContent("""
                 [
