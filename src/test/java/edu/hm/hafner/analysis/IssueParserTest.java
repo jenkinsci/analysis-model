@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import edu.hm.hafner.analysis.registry.ParserRegistry;
 import java.io.Reader;
+import java.io.Serial;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
@@ -61,20 +62,34 @@ class IssueParserTest {
     }
 
     private static ReaderFactory stringReader(final String fileName, final String content) {
-        return new ReaderFactory(StandardCharsets.UTF_8) {
-            @Override
-            public String getFileName() {
-                return fileName;
-            }
+        return new StringReaderFactory(fileName, content);
+    }
 
-            @Override
-            public Reader create() {
-                return new StringReader(content);
-            }
-        };
+    private static class StringReaderFactory extends ReaderFactory {
+        private final String fileName;
+        private final String content;
+
+        StringReaderFactory(final String fileName, final String content) {
+            super(StandardCharsets.UTF_8);
+            this.fileName = fileName;
+            this.content = content;
+        }
+
+        @Override
+        public String getFileName() {
+            return fileName;
+        }
+
+        @Override
+        public Reader create() {
+            return new StringReader(content);
+        }
     }
 
     private static class DummyIssueParser extends IssueParser {
+        @Serial
+        private static final long serialVersionUID = 1L;
+
         @Override
         protected Report parseReport(final ReaderFactory readerFactory) {
             return new Report();
