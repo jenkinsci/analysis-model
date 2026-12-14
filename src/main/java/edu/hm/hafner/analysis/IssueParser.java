@@ -3,10 +3,11 @@ package edu.hm.hafner.analysis;
 import edu.hm.hafner.analysis.Report.IssueType;
 import edu.hm.hafner.util.SecureXmlParserFactory;
 import edu.umd.cs.findbugs.annotations.CheckForNull;
+import java.io.IOException;
+import java.io.Reader;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Locale;
-import java.util.stream.Stream;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 
@@ -114,17 +115,38 @@ public abstract class IssueParser implements Serializable {
         return true;
     }
 
+    private static final String XML_PROLOG = "<?xml";
+    private static final int MAX_LEADING_WHITESPACE = 8192;
+
     /**
-     * Returns whether the specified file is an XML file. This method just checks if the first 10 lines contain the XML
-     * tag rather than parsing the whole document.
+     * Returns whether the specified file is an XML file. This method checks whether the file starts with the XML
+     * declaration (ignoring a leading BOM and whitespace) rather than parsing the whole document.
      *
      * @param readerFactory the file to check
      * @return {@code true} if the file is an XML file, {@code false} otherwise
      */
     protected boolean isXmlFile(final ReaderFactory readerFactory) {
-        try (Stream<String> lines = readerFactory.readStream()) {
-            return lines.limit(10).anyMatch(line -> line.contains("<?xml"));
-        } catch (ParsingException | SecureXmlParserFactory.ParsingException ignored) {
+        try (Reader reader = readerFactory.create()) {
+            int ch;
+            int skipped = 0;
+            do {
+                ch = reader.read();
+                if (ch == -1) {
+                    return false;
+                }
+                skipped++;
+            } while ((ch == '\uFEFF' || Character.isWhitespace(ch)) && skipped <= MAX_LEADING_WHITESPACE);
+
+            for (int i = 0; i < XML_PROLOG.length(); i++) {
+                if (ch != XML_PROLOG.charAt(i)) {
+                    return false;
+                }
+                if (i + 1 < XML_PROLOG.length()) {
+                    ch = reader.read();
+                }
+            }
+            return true;
+        } catch (IOException | ParsingException | SecureXmlParserFactory.ParsingException ignored) {
             return false;
         }
     }
