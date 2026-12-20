@@ -6,5 +6,9 @@
   "packageRules": [ {
     "matchPackageNames": [ "com.j2html:j2html" ],
     "allowedVersions": "< 1.5.0"
+  }, {
+    "description": "Look up Maven versions in Google's mirror of Maven Central to avoid 429 rate limits",
+    "matchDatasources": [ "maven" ],
+    "registryUrls": [ "https://maven-central.storage-download.googleapis.com/maven2/" ]
   } ]
 }
