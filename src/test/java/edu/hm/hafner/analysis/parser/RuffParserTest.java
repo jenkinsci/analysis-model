@@ -109,6 +109,32 @@ class RuffParserTest extends AbstractParserTest {
     }
 
     @Test
+    void shouldReadSyntaxErrorsWithoutCodeAndUrl() {
+        var report = parse("ruff-syntax-errors.json");
+
+        assertThat(report).hasSize(3);
+        assertThat(report.get(0))
+                .hasFileName("src/broken.py")
+                .hasLineStart(3)
+                .hasColumnStart(8)
+                .hasType("-")
+                .hasCategory("ruff")
+                .hasMessage("SyntaxError: Expected ')', found newline")
+                .hasSeverity(Severity.WARNING_NORMAL);
+        assertThat(report.get(1))
+                .hasFileName("src/invalid.py")
+                .hasLineStart(9)
+                .hasColumnStart(7)
+                .hasType("invalid-syntax")
+                .hasMessage("Expected a parameter or the end of the parameter list");
+        assertThat(report.get(2))
+                .hasFileName("src/module.py")
+                .hasType("F401")
+                .hasCategory("pyflakes")
+                .hasSeverity(Severity.WARNING_HIGH);
+    }
+
+    @Test
     void brokenInput() {
         assertThatThrownBy(() -> parse("eclipse.txt")).isInstanceOf(ParsingException.class);
     }

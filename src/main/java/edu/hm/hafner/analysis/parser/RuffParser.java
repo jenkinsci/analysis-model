@@ -69,7 +69,7 @@ public class RuffParser extends JsonIssueParser {
     }
 
     private void setCodeAndType(final JSONObject jsonIssue, final IssueBuilder issueBuilder) {
-        if (jsonIssue.has("code")) {
+        if (!jsonIssue.isNull("code")) {
             issueBuilder.setType(jsonIssue.getString("code"));
         }
     }
@@ -122,7 +122,7 @@ public class RuffParser extends JsonIssueParser {
     private String extractCategory(final JSONObject jsonIssue, final String code) {
         String category = getCategoryFromCode(code);
 
-        if (jsonIssue.has("url")) {
+        if (!jsonIssue.isNull("url")) {
             String url = jsonIssue.getString("url");
             String urlCategory = extractCategoryFromUrl(url);
             if (!urlCategory.isEmpty()) {
