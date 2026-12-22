@@ -245,6 +245,35 @@ class StaticcheckParserTest extends AbstractParserTest {
     }
 
     @Test
+    void shouldReadOneJsonObjectPerLine() {
+        var report = parse("staticcheck-json-lines.json");
+
+        assertThat(report).hasSize(5);
+        assertThat(report.get(0))
+                .hasFileName("/home/user/project/x.go")
+                .hasLineStart(1)
+                .hasColumnStart(1)
+                .hasType("ST1000")
+                .hasSeverity(Severity.ERROR);
+        assertThat(report.get(1))
+                .hasLineStart(6)
+                .hasColumnStart(5)
+                .hasLineEnd(6)
+                .hasColumnEnd(14)
+                .hasType("S1002")
+                .hasMessage("should omit comparison to bool constant, can be simplified to b");
+        assertThat(report.get(4)).hasLineStart(12).hasType("U1000").hasMessage("func unused is unused");
+    }
+
+    @Test
+    void shouldFailIfOneLineIsBroken() {
+        assertThatThrownBy(() -> parseStringContent("""
+                {"code":"S1002","message":"first"}
+                {"code":"S1003","mess
+                """)).isInstanceOf(ParsingException.class);
+    }
+
+    @Test
     void shouldProvideDescriptorMetadata() {
         var descriptor = new ParserRegistry().get("staticcheck");
 
