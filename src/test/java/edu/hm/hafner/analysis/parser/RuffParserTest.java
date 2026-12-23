@@ -118,20 +118,45 @@ class RuffParserTest extends AbstractParserTest {
                 .hasLineStart(3)
                 .hasColumnStart(8)
                 .hasType("-")
-                .hasCategory("ruff")
+                .hasCategory("ruff-invalid-syntax")
                 .hasMessage("SyntaxError: Expected ')', found newline")
-                .hasSeverity(Severity.WARNING_NORMAL);
+                .hasSeverity(Severity.ERROR);
         assertThat(report.get(1))
                 .hasFileName("src/invalid.py")
                 .hasLineStart(9)
                 .hasColumnStart(7)
                 .hasType("invalid-syntax")
-                .hasMessage("Expected a parameter or the end of the parameter list");
+                .hasCategory("ruff-invalid-syntax")
+                .hasMessage("Expected a parameter or the end of the parameter list")
+                .hasSeverity(Severity.ERROR);
         assertThat(report.get(2))
                 .hasFileName("src/module.py")
                 .hasType("F401")
                 .hasCategory("pyflakes")
                 .hasSeverity(Severity.WARNING_HIGH);
+    }
+
+    @Test
+    void shouldReadIssueWithoutLocationAndFileName() {
+        var report = parseStringContent("""
+                [
+                  {
+                    "code": "F401",
+                    "end_location": null,
+                    "filename": null,
+                    "location": null,
+                    "message": "`os` imported but unused",
+                    "url": null
+                  }
+                ]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasFileName("-")
+                .hasLineStart(0)
+                .hasType("F401")
+                .hasCategory("pyflakes");
     }
 
     @Test
