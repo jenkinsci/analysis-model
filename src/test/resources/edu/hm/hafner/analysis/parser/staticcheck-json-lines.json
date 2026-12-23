@@ -1,0 +1,5 @@
+{"code":"ST1000","severity":"error","location":{"file":"/home/user/project/x.go","line":1,"column":1},"end":{"file":"/home/user/project/x.go","line":1,"column":10},"message":"at least one file in a package should have a package comment"}
+{"code":"S1002","severity":"error","location":{"file":"/home/user/project/x.go","line":6,"column":5},"end":{"file":"/home/user/project/x.go","line":6,"column":14},"message":"should omit comparison to bool constant, can be simplified to b"}
+{"code":"ST1005","severity":"error","location":{"file":"/home/user/project/x.go","line":7,"column":10},"end":{"file":"/home/user/project/x.go","line":7,"column":34},"message":"error strings should not be capitalized"}
+{"code":"ST1005","severity":"error","location":{"file":"/home/user/project/x.go","line":7,"column":10},"end":{"file":"/home/user/project/x.go","line":7,"column":34},"message":"error strings should not end with punctuation or newlines"}
+{"code":"U1000","severity":"error","location":{"file":"/home/user/project/x.go","line":12,"column":6},"end":{"file":"","line":0,"column":0},"message":"func unused is unused"}

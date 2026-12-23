@@ -2,13 +2,18 @@ package edu.hm.hafner.analysis.parser;
 
 import edu.hm.hafner.analysis.Issue;
 import edu.hm.hafner.analysis.IssueBuilder;
+import edu.hm.hafner.analysis.ParsingException;
+import edu.hm.hafner.analysis.ReaderFactory;
 import edu.hm.hafner.analysis.Report;
+import java.io.IOException;
 import java.io.Serial;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
+import org.json.JSONTokener;
 
 /**
- * A parser for Staticcheck JSON output.
+ * A parser for Staticcheck JSON output. Staticcheck writes one JSON object per line for each problem.
  *
  * @author Akash Manna
  * @see <a href="https://staticcheck.dev/">Staticcheck</a>
@@ -27,6 +32,36 @@ public class StaticcheckParser extends JsonIssueParser {
     private static final String CODE = "code";
     private static final String MESSAGE = "message";
     private static final String SEVERITY = "severity";
+
+    @Override
+    protected Report parseReport(final ReaderFactory readerFactory) throws ParsingException {
+        var report = new Report();
+        try (var reader = readerFactory.create();
+                var issueBuilder = new IssueBuilder()) {
+            var tokener = new JSONTokener(reader);
+            while (hasNextValue(tokener)) {
+                var parsedValue = tokener.nextValue();
+                if (parsedValue instanceof final JSONObject jsonObject) {
+                    parseJsonObject(report, jsonObject, issueBuilder);
+                } else if (parsedValue instanceof final JSONArray jsonArray) {
+                    parseJsonArray(report, jsonArray, issueBuilder);
+                } else {
+                    throw new ParsingException(readerFactory, "Cannot process parsed JSON object '%s'", parsedValue);
+                }
+            }
+        } catch (IOException | JSONException e) {
+            throw new ParsingException(e, readerFactory);
+        }
+        return report;
+    }
+
+    private boolean hasNextValue(final JSONTokener tokener) {
+        if (tokener.nextClean() == 0) {
+            return false;
+        }
+        tokener.back();
+        return true;
+    }
 
     @Override
     protected void parseJsonObject(final Report report, final JSONObject jsonReport, final IssueBuilder issueBuilder) {
