@@ -97,6 +97,12 @@ class StaticcheckParserTest extends AbstractParserTest {
     }
 
     @Test
+    void shouldReturnEmptyReportForEmptyFile() {
+        assertThat(parseStringContent("")).isEmpty();
+        assertThat(parseStringContent("\n")).isEmpty();
+    }
+
+    @Test
     void shouldHandleMissingFields() {
         var report = parseStringContent("""
                 [

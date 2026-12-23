@@ -39,7 +39,7 @@ public class StaticcheckParser extends JsonIssueParser {
         try (var reader = readerFactory.create();
                 var issueBuilder = new IssueBuilder()) {
             var tokener = new JSONTokener(reader);
-            do {
+            while (hasNextValue(tokener)) {
                 var parsedValue = tokener.nextValue();
                 if (parsedValue instanceof final JSONObject jsonObject) {
                     parseJsonObject(report, jsonObject, issueBuilder);
@@ -48,7 +48,7 @@ public class StaticcheckParser extends JsonIssueParser {
                 } else {
                     throw new ParsingException(readerFactory, "Cannot process parsed JSON object '%s'", parsedValue);
                 }
-            } while (hasNextValue(tokener));
+            }
         } catch (IOException | JSONException e) {
             throw new ParsingException(e, readerFactory);
         }
