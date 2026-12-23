@@ -20,6 +20,8 @@ public class RuffParser extends JsonIssueParser {
     @Serial
     private static final long serialVersionUID = 7219981561481086494L;
 
+    private static final String INVALID_SYNTAX = "invalid-syntax";
+
     private static final Map<Character, Severity> SEVERITY_MAP = Map.of(
             'E', Severity.ERROR, // Errors
             'F', Severity.WARNING_HIGH, // Pyflakes (likely bugs)
@@ -69,7 +71,7 @@ public class RuffParser extends JsonIssueParser {
     }
 
     private void setCodeAndType(final JSONObject jsonIssue, final IssueBuilder issueBuilder) {
-        if (jsonIssue.has("code")) {
+        if (!jsonIssue.isNull("code")) {
             issueBuilder.setType(jsonIssue.getString("code"));
         }
     }
@@ -88,7 +90,7 @@ public class RuffParser extends JsonIssueParser {
     }
 
     private void setLocation(final JSONObject jsonIssue, final IssueBuilder issueBuilder) {
-        if (jsonIssue.has("location")) {
+        if (!jsonIssue.isNull("location")) {
             JSONObject location = jsonIssue.getJSONObject("location");
 
             if (location.has("row")) {
@@ -101,7 +103,7 @@ public class RuffParser extends JsonIssueParser {
     }
 
     private void setEndLocation(final JSONObject jsonIssue, final IssueBuilder issueBuilder) {
-        if (jsonIssue.has("end_location")) {
+        if (!jsonIssue.isNull("end_location")) {
             JSONObject endLocation = jsonIssue.getJSONObject("end_location");
 
             if (endLocation.has("row")) {
@@ -114,7 +116,7 @@ public class RuffParser extends JsonIssueParser {
     }
 
     private void setFileName(final JSONObject jsonIssue, final IssueBuilder issueBuilder) {
-        if (jsonIssue.has("filename")) {
+        if (!jsonIssue.isNull("filename")) {
             issueBuilder.setFileName(jsonIssue.getString("filename"));
         }
     }
@@ -122,7 +124,7 @@ public class RuffParser extends JsonIssueParser {
     private String extractCategory(final JSONObject jsonIssue, final String code) {
         String category = getCategoryFromCode(code);
 
-        if (jsonIssue.has("url")) {
+        if (!jsonIssue.isNull("url")) {
             String url = jsonIssue.getString("url");
             String urlCategory = extractCategoryFromUrl(url);
             if (!urlCategory.isEmpty()) {
@@ -152,15 +154,15 @@ public class RuffParser extends JsonIssueParser {
     }
 
     private Severity mapSeverity(final String code) {
-        if (code.isEmpty()) {
-            return Severity.WARNING_NORMAL;
+        if (isSyntaxError(code)) {
+            return Severity.ERROR;
         }
         return SEVERITY_MAP.getOrDefault(code.charAt(0), Severity.WARNING_NORMAL);
     }
 
     private String getCategoryFromCode(final String code) {
-        if (code.isEmpty()) {
-            return "ruff";
+        if (isSyntaxError(code)) {
+            return "ruff-" + INVALID_SYNTAX;
         }
 
         String prefix = extractPrefix(code);
@@ -169,6 +171,11 @@ public class RuffParser extends JsonIssueParser {
         }
 
         return CATEGORY_MAP.getOrDefault(prefix, "ruff-" + prefix.toLowerCase(Locale.ENGLISH));
+    }
+
+    private boolean isSyntaxError(final String code) {
+        // older Ruff versions report syntax errors without a code
+        return code.isEmpty() || INVALID_SYNTAX.equals(code);
     }
 
     private String extractPrefix(final String code) {
