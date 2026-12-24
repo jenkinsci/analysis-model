@@ -85,6 +85,29 @@ class CheckovParserTest extends AbstractParserTest {
     }
 
     @Test
+    void shouldReadReportsOfMultipleFrameworks() {
+        var report = parse("checkov-multiple-frameworks.json");
+
+        assertThat(report).hasSize(3);
+        assertThat(report.get(0))
+                .hasType("CKV_AWS_20")
+                .hasMessage("S3 Bucket has an ACL defined which allows public READ access.")
+                .hasSeverity(Severity.WARNING_NORMAL)
+                .hasFileName("/main.tf")
+                .hasLineStart(1)
+                .hasLineEnd(4)
+                .hasCategory("aws_s3_bucket.data");
+        assertThat(report.get(1)).hasType("CKV2_AWS_62").hasFileName("/main.tf");
+        assertThat(report.get(2))
+                .hasType("CKV_DOCKER_7")
+                .hasMessage("Ensure the base image uses a non latest version tag")
+                .hasFileName("/Dockerfile")
+                .hasLineStart(1)
+                .hasLineEnd(1)
+                .hasCategory("/Dockerfile.FROM");
+    }
+
+    @Test
     void shouldHandleTopLevelFailedChecks() {
         var report = parseStringContent("""
                 {
