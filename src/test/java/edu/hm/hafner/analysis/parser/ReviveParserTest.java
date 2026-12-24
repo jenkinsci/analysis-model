@@ -4,6 +4,7 @@ import static edu.hm.hafner.analysis.assertions.Assertions.assertThat;
 import static edu.hm.hafner.analysis.assertions.Assertions.assertThatThrownBy;
 
 import edu.hm.hafner.analysis.FileReaderFactory;
+import edu.hm.hafner.analysis.Issue;
 import edu.hm.hafner.analysis.IssueParser;
 import edu.hm.hafner.analysis.ParsingException;
 import edu.hm.hafner.analysis.Report;
@@ -117,6 +118,68 @@ class ReviveParserTest extends AbstractParserTest {
         var report = parse("issues-no-issues.json");
 
         assertThat(report).isEmpty();
+    }
+
+    @Test
+    void shouldReadArrayOfFailures() {
+        var report = parse("revive-array-report.json");
+
+        assertThat(report).hasSize(12);
+        assertThat(report.stream().filter(i -> i.getFileName().equals("main.go")))
+                .hasSize(4);
+        assertThat(report.stream().filter(i -> i.getFileName().equals("internal/store/store.go")))
+                .hasSize(8);
+
+        assertThat(findByType(report, "var-naming"))
+                .hasFileName("main.go")
+                .hasLineStart(10)
+                .hasLineEnd(10)
+                .hasColumnStart(6)
+                .hasColumnEnd(16)
+                .hasCategory("naming")
+                .hasMessage("don't use underscores in Go names; var item_count should be itemCount")
+                .hasSeverity(Severity.ERROR);
+        assertThat(findByType(report, "indent-error-flow"))
+                .hasFileName("internal/store/store.go")
+                .hasLineStart(9)
+                .hasLineEnd(11)
+                .hasColumnStart(9)
+                .hasColumnEnd(3)
+                .hasCategory("style")
+                .hasSeverity(Severity.WARNING_NORMAL);
+        // Revive writes an empty end position for this rule
+        assertThat(findByType(report, "file-length-limit"))
+                .hasFileName("main.go")
+                .hasLineStart(12)
+                .hasLineEnd(12)
+                .hasColumnStart(0)
+                .hasColumnEnd(0)
+                .hasMessage("file length is 12 lines, which exceeds the limit of 10");
+    }
+
+    private Issue findByType(final Report report, final String type) {
+        return report.stream().filter(i -> i.getType().equals(type)).findFirst().orElseThrow();
+    }
+
+    @Test
+    void shouldHandleReportWithoutFailures() {
+        assertThat(parseStringContent("null\n")).isEmpty();
+        assertThat(parseStringContent("[]")).isEmpty();
+    }
+
+    @Test
+    void shouldSkipNonObjectFailures() {
+        var report = parseStringContent("""
+                [null, {"Severity": "warning", "Failure": "invalid file main.go", "RuleName": "", "Category": "validity"}]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasFileName("-")
+                .hasLineStart(0)
+                .hasType("-")
+                .hasCategory("validity")
+                .hasMessage("invalid file main.go");
     }
 
     @Test
