@@ -1,0 +1,68 @@
+[
+  {
+    "check_type": "terraform",
+    "results": {
+      "failed_checks": [
+        {
+          "check_id": "CKV_AWS_20",
+          "check_name": "S3 Bucket has an ACL defined which allows public READ access.",
+          "file_path": "/main.tf",
+          "file_line_range": [
+            1,
+            4
+          ],
+          "resource": "aws_s3_bucket.data",
+          "severity": null,
+          "guideline": null
+        },
+        {
+          "check_id": "CKV2_AWS_62",
+          "check_name": "Ensure S3 buckets should have event notifications enabled",
+          "file_path": "/main.tf",
+          "file_line_range": [
+            1,
+            4
+          ],
+          "resource": "aws_s3_bucket.data",
+          "severity": null,
+          "guideline": null
+        }
+      ]
+    },
+    "summary": {
+      "passed": 3,
+      "failed": 8,
+      "skipped": 0,
+      "parsing_errors": 0,
+      "resource_count": 1,
+      "checkov_version": "3.4.17"
+    }
+  },
+  {
+    "check_type": "dockerfile",
+    "results": {
+      "failed_checks": [
+        {
+          "check_id": "CKV_DOCKER_7",
+          "check_name": "Ensure the base image uses a non latest version tag",
+          "file_path": "/Dockerfile",
+          "file_line_range": [
+            1,
+            1
+          ],
+          "resource": "/Dockerfile.FROM",
+          "severity": null,
+          "guideline": null
+        }
+      ]
+    },
+    "summary": {
+      "passed": 19,
+      "failed": 5,
+      "skipped": 0,
+      "parsing_errors": 0,
+      "resource_count": 1,
+      "checkov_version": "3.4.17"
+    }
+  }
+]

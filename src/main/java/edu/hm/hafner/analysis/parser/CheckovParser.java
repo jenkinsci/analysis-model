@@ -40,6 +40,13 @@ public class CheckovParser extends JsonIssueParser {
         }
     }
 
+    @Override
+    protected void parseJsonArray(final Report report, final JSONArray jsonReport, final IssueBuilder issueBuilder) {
+        for (int i = 0; i < jsonReport.length(); i++) {
+            parseJsonObject(report, jsonReport.getJSONObject(i), issueBuilder);
+        }
+    }
+
     private JSONArray getFailedChecks(final JSONObject jsonReport) {
         var topLevelFailedChecks = jsonReport.optJSONArray(FAILED_CHECKS);
         if (topLevelFailedChecks != null) {
