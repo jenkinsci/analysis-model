@@ -5,6 +5,7 @@ import edu.hm.hafner.analysis.IssueBuilder;
 import edu.hm.hafner.analysis.ParsingException;
 import edu.hm.hafner.analysis.ReaderFactory;
 import edu.hm.hafner.analysis.Report;
+import edu.umd.cs.findbugs.annotations.CheckForNull;
 import java.io.IOException;
 import java.io.Serial;
 import org.json.JSONArray;
@@ -97,7 +98,7 @@ public class StaticcheckParser extends JsonIssueParser {
                 .setMessage(jsonIssue.optString(MESSAGE));
 
         applyLocation(jsonIssue.optJSONObject(LOCATION), issueBuilder);
-        applyEnd(jsonIssue.optJSONObject(END), issueBuilder, LINE, COLUMN);
+        applyExclusiveEnd(jsonIssue.optJSONObject(END), issueBuilder);
 
         return issueBuilder.buildAndClean();
     }
@@ -109,6 +110,17 @@ public class StaticcheckParser extends JsonIssueParser {
 
         issueBuilder.setFileName(location.optString(FILE));
         applyStart(location, issueBuilder, LINE, COLUMN);
-        applyEnd(location.optJSONObject(END), issueBuilder, LINE, COLUMN);
+        applyExclusiveEnd(location.optJSONObject(END), issueBuilder);
+    }
+
+    private void applyExclusiveEnd(@CheckForNull final JSONObject end, final IssueBuilder issueBuilder) {
+        if (end == null) {
+            return;
+        }
+
+        var column = end.optInt(COLUMN);
+        issueBuilder
+                .setLineEnd(end.optInt(LINE))
+                .setColumnEnd(column > 1 ? column - 1 : column); // the end position in Go is exclusive
     }
 }

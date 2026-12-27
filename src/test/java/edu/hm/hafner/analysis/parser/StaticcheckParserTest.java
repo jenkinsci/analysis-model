@@ -32,7 +32,7 @@ class StaticcheckParserTest extends AbstractParserTest {
                 .hasLineStart(42)
                 .hasColumnStart(2)
                 .hasLineEnd(42)
-                .hasColumnEnd(13)
+                .hasColumnEnd(12)
                 .hasType("SA4006")
                 .hasMessage("this value of err is never used")
                 .hasSeverity(Severity.WARNING_NORMAL);
@@ -42,7 +42,7 @@ class StaticcheckParserTest extends AbstractParserTest {
                 .hasLineStart(18)
                 .hasColumnStart(6)
                 .hasLineEnd(18)
-                .hasColumnEnd(19)
+                .hasColumnEnd(18)
                 .hasType("ST1005")
                 .hasMessage("error strings should not be capitalized")
                 .hasSeverity(Severity.WARNING_LOW);
@@ -52,7 +52,7 @@ class StaticcheckParserTest extends AbstractParserTest {
                 .hasLineStart(65)
                 .hasColumnStart(3)
                 .hasLineEnd(65)
-                .hasColumnEnd(21)
+                .hasColumnEnd(20)
                 .hasType("S1002")
                 .hasMessage("should omit comparison to bool constant")
                 .hasSeverity(Severity.WARNING_NORMAL);
@@ -62,7 +62,7 @@ class StaticcheckParserTest extends AbstractParserTest {
                 .hasLineStart(90)
                 .hasColumnStart(1)
                 .hasLineEnd(95)
-                .hasColumnEnd(2)
+                .hasColumnEnd(1)
                 .hasType("U1000")
                 .hasMessage("func warmupCache is unused")
                 .hasSeverity(Severity.ERROR);
@@ -156,7 +156,62 @@ class StaticcheckParserTest extends AbstractParserTest {
                 .hasLineStart(7)
                 .hasColumnStart(4)
                 .hasLineEnd(7)
-                .hasColumnEnd(16);
+                .hasColumnEnd(15);
+    }
+
+    @Test
+    void shouldConvertExclusiveEndColumn() {
+        var report = parseStringContent("""
+                {
+                  "code": "SA4006",
+                  "severity": "error",
+                  "location": {
+                    "file": "/usr/lib/go/src/fmt/print.go",
+                    "line": 1082,
+                    "column": 15
+                  },
+                  "end": {
+                    "file": "/usr/lib/go/src/fmt/print.go",
+                    "line": 1082,
+                    "column": 25
+                  },
+                  "message": "this value of afterIndex is never used"
+                }
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasLineStart(1082)
+                .hasLineEnd(1082)
+                .hasColumnStart(15)
+                .hasColumnEnd(24); // afterIndex has 10 characters
+    }
+
+    @Test
+    void shouldHandleEmptyEndPosition() {
+        var report = parseStringContent("""
+                {
+                  "code": "U1000",
+                  "location": {
+                    "file": "unused.go",
+                    "line": 3,
+                    "column": 6
+                  },
+                  "end": {
+                    "file": "",
+                    "line": 0,
+                    "column": 0
+                  },
+                  "message": "func unused is unused"
+                }
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasLineStart(3)
+                .hasLineEnd(3)
+                .hasColumnStart(6)
+                .hasColumnEnd(6);
     }
 
     @Test
@@ -265,7 +320,7 @@ class StaticcheckParserTest extends AbstractParserTest {
                 .hasLineStart(6)
                 .hasColumnStart(5)
                 .hasLineEnd(6)
-                .hasColumnEnd(14)
+                .hasColumnEnd(13)
                 .hasType("S1002")
                 .hasMessage("should omit comparison to bool constant, can be simplified to b");
         assertThat(report.get(4)).hasLineStart(12).hasType("U1000").hasMessage("func unused is unused");
