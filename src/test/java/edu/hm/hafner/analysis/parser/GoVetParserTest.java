@@ -45,6 +45,26 @@ class GoVetParserTest extends AbstractParserTest {
                 .hasMessage("404: missing");
     }
 
+    @Test
+    void shouldStripVetPrefixFromFileName() {
+        var report = parseStringContent("""
+                vet: ./main.go:3:7: undefined: x
+                vet: ./other.go:5: undefined: y
+                """);
+
+        assertThat(report).hasSize(2);
+        assertThat(report.get(0))
+                .hasFileName("./main.go")
+                .hasLineStart(3)
+                .hasColumnStart(7)
+                .hasMessage("undefined: x");
+        assertThat(report.get(1))
+                .hasFileName("./other.go")
+                .hasLineStart(5)
+                .hasColumnStart(0)
+                .hasMessage("undefined: y");
+    }
+
     @Override
     protected void assertThatIssuesArePresent(final Report report, final SoftAssertions softly) {
         assertThat(report).hasSize(2);

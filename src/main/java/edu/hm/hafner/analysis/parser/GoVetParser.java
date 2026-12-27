@@ -21,7 +21,8 @@ public class GoVetParser extends LookaheadParser {
 
     // ui_colored_test.go:59: missing argument for Fatalf("%#v"): format reads arg 2, have only 1 args
     // ./main.go:12:5: unreachable code
-    private static final String GOVET_WARNING_PATTERN = "^(.+?):(\\d+):(?:(\\d+):)?\\s*(.*)$";
+    // vet: ./main.go:3:7: undefined: x
+    private static final String GOVET_WARNING_PATTERN = "^(?:vet: )?(.+?):(\\d+):(?:(\\d+):)?\\s*(.*)$";
 
     /** Creates a new instance of {@link GoVetParser}. */
     public GoVetParser() {
