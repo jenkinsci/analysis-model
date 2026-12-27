@@ -1,10 +1,13 @@
 package edu.hm.hafner.analysis.parser;
 
+import static edu.hm.hafner.analysis.assertions.Assertions.assertThat;
+
 import edu.hm.hafner.analysis.IssueParser;
 import edu.hm.hafner.analysis.Report;
 import edu.hm.hafner.analysis.Severity;
 import edu.hm.hafner.analysis.assertions.SoftAssertions;
 import edu.hm.hafner.analysis.registry.AbstractParserTest;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests the class {@link CargoCheckParser}.
@@ -39,6 +42,23 @@ class CargoCheckParserTest extends AbstractParserTest {
                 .hasLineEnd(68)
                 .hasColumnStart(14)
                 .hasColumnEnd(34);
+    }
+
+    /** Rust errors without an error code, such as syntax errors, must not be skipped. */
+    @Test
+    void shouldReadErrorWithoutCode() {
+        var report = parse("CargoCheck-error-without-code.json");
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasFileName("src/main.rs")
+                .hasMessage("expected `;`, found `println`")
+                .hasCategory("")
+                .hasSeverity(Severity.ERROR)
+                .hasLineStart(2)
+                .hasLineEnd(2)
+                .hasColumnStart(14)
+                .hasColumnEnd(14);
     }
 
     @Override
