@@ -108,6 +108,38 @@ class CheckovParserTest extends AbstractParserTest {
     }
 
     @Test
+    void shouldSkipNonObjectFrameworkReports() {
+        var report = parseStringContent("""
+                [
+                    42,
+                    "invalid",
+                    null,
+                    {
+                        "check_type": "terraform",
+                        "results": {
+                            "failed_checks": [
+                                {
+                                    "check_id": "CKV_CUSTOM_4",
+                                    "check_name": "Valid report",
+                                    "file_path": "valid/file.tf",
+                                    "file_line_range": [2, 5]
+                                }
+                            ]
+                        }
+                    }
+                ]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasType("CKV_CUSTOM_4")
+                .hasMessage("Valid report")
+                .hasFileName("valid/file.tf")
+                .hasLineStart(2)
+                .hasLineEnd(5);
+    }
+
+    @Test
     void shouldHandleTopLevelFailedChecks() {
         var report = parseStringContent("""
                 {
