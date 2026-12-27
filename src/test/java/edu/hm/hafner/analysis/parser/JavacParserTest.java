@@ -191,6 +191,7 @@ class JavacParserTest extends AbstractParserTest {
                 .hasSeverity(Severity.ERROR)
                 .hasLineStart(214)
                 .hasColumnStart(35)
+                .hasFileName("/project/app/src/main/java/ui/Activity.kt")
                 .hasMessage("Unresolved reference: feth");
     }
 

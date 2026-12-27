@@ -27,7 +27,7 @@ public class JavacParser extends AbstractMavenLogParser {
     private static final String JAVAC_WARNING_PATTERN =
             "^(?:\\S+\\s+)?" // optional preceding arbitrary number of characters that are not a
                     // whitespace followed by whitespace. This can be used for timestamps.
-                    + "(?:(\\[WARNING\\]|\\[ERROR\\]|w:|e:)\\s+)" // group 1: [WARNING] or [ERROR] or w: or e:
+                    + "(\\[(?:WARNING|ERROR)\\]|w:|e:)\\s+" // group 1: [WARNING] or [ERROR] or w: or e:
                     // --- Matches filename/line ---
                     + "(((\\/?[a-zA-Z]|file):)?[^\\[\\(:]*):" // group 2: filename starting path with C:\ or /C:\ or
                     // file:/// or /
