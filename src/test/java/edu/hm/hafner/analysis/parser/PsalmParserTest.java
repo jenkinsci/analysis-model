@@ -88,6 +88,50 @@ class PsalmParserTest extends AbstractParserTest {
     }
 
     @Test
+    void shouldReadTopLevelArrayOfPsalmJsonReport() {
+        var report = parseStringContent("""
+                [
+                    {
+                        "link": "https://psalm.dev/021",
+                        "severity": "error",
+                        "line_from": 3,
+                        "line_to": 3,
+                        "type": "UndefinedFunction",
+                        "message": "Function foo does not exist",
+                        "file_name": "src/a.php",
+                        "file_path": "/work/src/a.php",
+                        "snippet": "foo();",
+                        "selected_text": "foo()",
+                        "from": 28,
+                        "to": 33,
+                        "snippet_from": 28,
+                        "snippet_to": 34,
+                        "column_from": 1,
+                        "column_to": 6,
+                        "error_level": -1,
+                        "shortcode": 21
+                    }
+                ]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasFileName("src/a.php")
+                .hasType("UndefinedFunction")
+                .hasMessage("Function foo does not exist")
+                .hasSeverity(Severity.ERROR)
+                .hasLineStart(3)
+                .hasLineEnd(3)
+                .hasColumnStart(1)
+                .hasColumnEnd(6);
+    }
+
+    @Test
+    void shouldAcceptEmptyTopLevelArray() {
+        assertThat(parseStringContent("[]")).isEmpty();
+    }
+
+    @Test
     void shouldHandleIssuesNestedByFiles() {
         var report = parseStringContent("""
                 {
