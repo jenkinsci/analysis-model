@@ -255,11 +255,50 @@ class CheckovParserTest extends AbstractParserTest {
     }
 
     @Test
+    void shouldReadPathRelativeToWorkingDirectory() {
+        var report = parseStringContent("""
+                {
+                    "results": {
+                        "failed_checks": [
+                            {
+                                "check_id": "CKV_DOCKER_7",
+                                "file_path": "/Dockerfile",
+                                "file_abs_path": "/workspace/infra/Dockerfile",
+                                "repo_file_path": "/infra/Dockerfile"
+                            }
+                        ]
+                    }
+                }
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0)).hasFileName("infra/Dockerfile");
+    }
+
+    @Test
+    void shouldRemoveLeadingSlashOfFilePath() {
+        var report = parseStringContent("""
+                {
+                    "failed_checks": [
+                        {
+                            "check_id": "CKV_DOCKER_7",
+                            "file_path": "/infra/Dockerfile",
+                            "repo_file_path": null
+                        }
+                    ]
+                }
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0)).hasFileName("infra/Dockerfile");
+    }
+
+    @Test
     void shouldProvideDescriptorMetadata() {
         var descriptor = new ParserRegistry().get("checkov");
 
         assertThat(descriptor.getPattern()).isEqualTo("**/checkov-report.json");
-        assertThat(descriptor.getHelp()).contains("checkov --output json --output-file-path checkov-report.json");
+        assertThat(descriptor.getHelp()).contains("checkov --directory . --output json &gt; checkov-report.json");
         assertThat(descriptor.getUrl()).isEqualTo("https://www.checkov.io/");
         assertThat(descriptor.hasHelp()).isTrue();
         assertThat(descriptor.hasUrl()).isTrue();

@@ -28,7 +28,7 @@ class CheckovDescriptor extends ParserDescriptor {
 
     @Override
     public String getHelp() {
-        return "Use commandline <code>checkov --output json --output-file-path checkov-report.json</code> "
+        return "Use commandline <code>checkov --directory . --output json &gt; checkov-report.json</code> "
                 + "to generate JSON output.<br/>"
                 + "See <a href='https://www.checkov.io/'>Checkov documentation</a> for usage details.";
     }
