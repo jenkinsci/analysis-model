@@ -44,7 +44,10 @@ class CargoCheckParserTest extends AbstractParserTest {
                 .hasColumnEnd(34);
     }
 
-    /** Rust errors without an error code, such as syntax errors, must not be skipped. */
+    /**
+     * Rust errors without an error code, such as syntax errors, must not be skipped. The report also contains a
+     * {@code failure-note} without an error code and without spans, which must still be ignored.
+     */
     @Test
     void shouldReadErrorWithoutCode() {
         var report = parse("CargoCheck-error-without-code.json");
