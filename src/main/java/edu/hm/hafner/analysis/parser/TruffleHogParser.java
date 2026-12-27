@@ -60,20 +60,7 @@ public class TruffleHogParser extends JsonIssueParser {
             var skippedValues = 0;
             while (tokener.nextClean() != 0) {
                 tokener.back();
-                var parsedValue = tokener.nextValue();
-                if (parsedValue instanceof final JSONObject jsonObject) {
-                    if (isUnknown(jsonObject)) {
-                        skippedValues++;
-                    }
-                    parseJsonObject(report, jsonObject, issueBuilder);
-                } else if (parsedValue instanceof final JSONArray jsonArray) {
-                    skippedValues += countUnknown(jsonArray);
-                    parseJsonArray(report, jsonArray, issueBuilder);
-                } else {
-                    // Do not show the value, it might be a part of a secret
-                    throw new ParsingException(
-                            readerFactory, "Report contains a value that is not a JSON object or array");
-                }
+                skippedValues += parseValue(readerFactory, report, tokener.nextValue(), issueBuilder);
             }
             if (reader.read() != -1) { // the tokener also stops at a NUL character
                 throw new ParsingException(readerFactory, "Report contains a NUL character");
@@ -87,6 +74,23 @@ public class TruffleHogParser extends JsonIssueParser {
             throw new ParsingException(e, readerFactory);
         }
         return report;
+    }
+
+    private int parseValue(
+            final ReaderFactory readerFactory,
+            final Report report,
+            final Object value,
+            final IssueBuilder issueBuilder) {
+        if (value instanceof final JSONObject jsonObject) {
+            parseJsonObject(report, jsonObject, issueBuilder);
+            return isUnknown(jsonObject) ? 1 : 0;
+        }
+        if (value instanceof final JSONArray jsonArray) {
+            parseJsonArray(report, jsonArray, issueBuilder);
+            return countUnknown(jsonArray);
+        }
+        // Do not show the value, it might be a part of a secret
+        throw new ParsingException(readerFactory, "Report contains a value that is not a JSON object or array");
     }
 
     private int countUnknown(final JSONArray jsonArray) {
