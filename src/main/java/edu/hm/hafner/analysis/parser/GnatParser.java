@@ -44,6 +44,7 @@ public class GnatParser extends LookaheadParser {
         }
         return builder.setFileName(matcher.group(1))
                 .setLineStart(matcher.group(2))
+                .setColumnStart(matcher.group(3))
                 .setCategory(category)
                 .setMessage(matcher.group(5))
                 .setSeverity(priority)
