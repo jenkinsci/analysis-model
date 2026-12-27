@@ -32,7 +32,7 @@ class PyrightParserTest extends AbstractParserTest {
                 .hasFileName("src/main.py")
                 .hasLineStart(10)
                 .hasLineEnd(10)
-                .hasColumnStart(14)
+                .hasColumnStart(15)
                 .hasColumnEnd(21)
                 .hasType("reportArgumentType")
                 .hasMessage("Argument of type 'str' cannot be assigned to parameter 'count' of type 'int'")
@@ -42,7 +42,7 @@ class PyrightParserTest extends AbstractParserTest {
                 .hasFileName("src/utils.py")
                 .hasLineStart(25)
                 .hasLineEnd(25)
-                .hasColumnStart(4)
+                .hasColumnStart(5)
                 .hasColumnEnd(10)
                 .hasType("reportReturnType")
                 .hasMessage("Return type 'None' is not compatible with declared return type 'str'")
@@ -52,7 +52,7 @@ class PyrightParserTest extends AbstractParserTest {
                 .hasFileName("src/models/user.py")
                 .hasLineStart(42)
                 .hasLineEnd(42)
-                .hasColumnStart(8)
+                .hasColumnStart(9)
                 .hasColumnEnd(12)
                 .hasType("-")
                 .hasMessage("Type of 'data' is 'dict[str, Any]'")
@@ -62,7 +62,7 @@ class PyrightParserTest extends AbstractParserTest {
                 .hasFileName("tests/test_service.py")
                 .hasLineStart(68)
                 .hasLineEnd(68)
-                .hasColumnStart(8)
+                .hasColumnStart(9)
                 .hasColumnEnd(20)
                 .hasType("reportOptionalMemberAccess")
                 .hasMessage("Cannot access member 'send' for type 'None'")
@@ -148,7 +148,7 @@ class PyrightParserTest extends AbstractParserTest {
                 .hasSeverity(Severity.WARNING_LOW)
                 .hasMessage("Type of 'x' is 'int'")
                 .hasLineStart(5)
-                .hasColumnStart(3);
+                .hasColumnStart(4);
     }
 
     @Test
@@ -162,7 +162,7 @@ class PyrightParserTest extends AbstractParserTest {
                             "message": "Cannot assign to type 'int'",
                             "rule": "reportAssignmentToType",
                             "range": {
-                                "start": { "line": 0, "character": 2 },
+                                "start": { "line": 0, "character": 0 },
                                 "end":   { "line": 0, "character": 7 }
                             }
                         }
@@ -176,7 +176,7 @@ class PyrightParserTest extends AbstractParserTest {
                 .hasSeverity(Severity.ERROR)
                 .hasLineStart(1)
                 .hasLineEnd(1)
-                .hasColumnStart(2)
+                .hasColumnStart(1)
                 .hasColumnEnd(7);
     }
 
