@@ -1,16 +1,23 @@
 package edu.hm.hafner.analysis.parser;
 
+import static j2html.TagCreator.text;
+
 import edu.hm.hafner.analysis.Issue;
 import edu.hm.hafner.analysis.IssueBuilder;
+import edu.hm.hafner.analysis.ParsingException;
+import edu.hm.hafner.analysis.ReaderFactory;
 import edu.hm.hafner.analysis.Report;
 import edu.hm.hafner.analysis.Severity;
+import java.io.IOException;
 import java.io.Serial;
 import org.apache.commons.lang3.StringUtils;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
+import org.json.JSONTokener;
 
 /**
- * Parser for TruffleHog secret detection JSON reports.
+ * Parser for TruffleHog secret detection JSON reports. TruffleHog 3 writes one JSON object per line for each secret.
  *
  * @author Akash Manna
  * @see <a href="https://github.com/trufflesecurity/trufflehog">TruffleHog on GitHub</a>
@@ -28,11 +35,47 @@ public class TruffleHogParser extends JsonIssueParser {
     private static final String LINE_NUMBER = "line_number";
     private static final String IS_VERIFIED = "is_verified";
 
+    /* TruffleHog 3 names the properties of its report after the fields of its Go type. */
+    private static final String TRUFFLEHOG_3_DETECTOR_NAME = "DetectorName";
+    private static final String TRUFFLEHOG_3_DETECTOR_DESCRIPTION = "DetectorDescription";
+    private static final String TRUFFLEHOG_3_VERIFIED = "Verified";
+    private static final String TRUFFLEHOG_3_SOURCE_METADATA = "SourceMetadata";
+    private static final String TRUFFLEHOG_3_DATA = "Data";
+    private static final String TRUFFLEHOG_3_FILE = "file";
+    private static final String TRUFFLEHOG_3_LINE = "line";
+
+    @Override
+    protected Report parseReport(final ReaderFactory readerFactory) throws ParsingException {
+        var report = new Report();
+        try (var reader = readerFactory.create();
+                var issueBuilder = new IssueBuilder()) {
+            var tokener = new JSONTokener(reader);
+            while (tokener.nextClean() != 0) {
+                tokener.back();
+                var parsedValue = tokener.nextValue();
+                if (parsedValue instanceof final JSONObject jsonObject) {
+                    parseJsonObject(report, jsonObject, issueBuilder);
+                } else if (parsedValue instanceof final JSONArray jsonArray) {
+                    parseJsonArray(report, jsonArray, issueBuilder);
+                } else {
+                    // Do not show the value, it might be a part of a secret
+                    throw new ParsingException(
+                            readerFactory, "Report contains a value that is not a JSON object or array");
+                }
+            }
+        } catch (IOException | JSONException e) {
+            throw new ParsingException(e, readerFactory);
+        }
+        return report;
+    }
+
     @Override
     protected void parseJsonObject(final Report report, final JSONObject jsonReport, final IssueBuilder issueBuilder) {
         if (jsonReport.has(RESULTS)) {
             var results = jsonReport.getJSONArray(RESULTS);
             parseResultsArray(report, results, issueBuilder);
+        } else if (jsonReport.has(TRUFFLEHOG_3_DETECTOR_NAME)) {
+            report.add(convertTruffleHog3ToIssue(jsonReport, issueBuilder));
         }
     }
 
@@ -69,6 +112,28 @@ public class TruffleHogParser extends JsonIssueParser {
                 .setLineStart(lineNumber)
                 .setSeverity(severity)
                 .buildAndClean();
+    }
+
+    private Issue convertTruffleHog3ToIssue(final JSONObject finding, final IssueBuilder issueBuilder) {
+        var detector = finding.optString(TRUFFLEHOG_3_DETECTOR_NAME);
+        var source = getSource(finding);
+
+        return issueBuilder
+                .setType(detector)
+                .setMessage("Secret detected by: " + detector)
+                .setDescription(text(finding.optString(TRUFFLEHOG_3_DETECTOR_DESCRIPTION))
+                        .render())
+                .setFileName(source.optString(TRUFFLEHOG_3_FILE))
+                .setLineStart(source.optInt(TRUFFLEHOG_3_LINE))
+                .setSeverity(finding.optBoolean(TRUFFLEHOG_3_VERIFIED) ? Severity.ERROR : Severity.WARNING_NORMAL)
+                .buildAndClean();
+    }
+
+    /* The location is stored in a single property that is named after the scanned source, e.g., Filesystem or Git. */
+    private JSONObject getSource(final JSONObject finding) {
+        var data = finding.optJSONObject(TRUFFLEHOG_3_SOURCE_METADATA, new JSONObject())
+                .optJSONObject(TRUFFLEHOG_3_DATA, new JSONObject());
+        return data.keySet().stream().findFirst().map(data::optJSONObject).orElseGet(JSONObject::new);
     }
 
     private String buildMessage(final JSONObject finding) {
