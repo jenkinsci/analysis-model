@@ -204,7 +204,7 @@ class CheckovParserTest extends AbstractParserTest {
         var descriptor = new ParserRegistry().get("checkov");
 
         assertThat(descriptor.getPattern()).isEqualTo("**/checkov-report.json");
-        assertThat(descriptor.getHelp()).contains("checkov --output json --output-file-path checkov-report.json");
+        assertThat(descriptor.getHelp()).contains("checkov --directory . --output json &gt; checkov-report.json");
         assertThat(descriptor.getUrl()).isEqualTo("https://www.checkov.io/");
         assertThat(descriptor.hasHelp()).isTrue();
         assertThat(descriptor.hasUrl()).isTrue();

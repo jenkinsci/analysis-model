@@ -544,7 +544,7 @@ If your tool is supported, but some properties are missing (icon, URL, etc.), pl
         </tr>
         <tr alt="help">
             <td colspan="4">
-                :bulb: Use commandline <code>checkov --output json --output-file-path checkov-report.json</code> to generate JSON output.<br/>See <a href='https://www.checkov.io/'>Checkov documentation</a> for usage details.
+                :bulb: Use commandline <code>checkov --directory . --output json &gt; checkov-report.json</code> to generate JSON output.<br/>See <a href='https://www.checkov.io/'>Checkov documentation</a> for usage details.
             </td>
         </tr>
         <tr>
