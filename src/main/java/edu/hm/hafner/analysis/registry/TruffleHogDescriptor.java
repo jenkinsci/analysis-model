@@ -39,7 +39,7 @@ class TruffleHogDescriptor extends ParserDescriptor {
 
     @Override
     public String getHelp() {
-        return "Use commandline <code>truffleHog filesystem /path --json --only-verified</code> to generate JSON output.<br/>"
+        return "Use commandline <code>trufflehog filesystem /path --json --results=verified &gt; truffleHog.json</code> to generate JSON output.<br/>"
                 + "See <a href='https://github.com/trufflesecurity/trufflehog'>TruffleHog on GitHub</a> for usage details.";
     }
 

@@ -12,6 +12,8 @@ import edu.hm.hafner.analysis.registry.AbstractParserTest;
 import edu.hm.hafner.analysis.registry.ParserRegistry;
 import java.nio.file.FileSystems;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Tests the class {@link TruffleHogParser}.
@@ -76,6 +78,213 @@ class TruffleHogParserTest extends AbstractParserTest {
         assertThat(report).isEmpty();
     }
 
+    /**
+     * The report has been created with TruffleHog 3.100.0: {@code trufflehog filesystem src --json --config demo.yaml}.
+     * The scanned file contains only invented secrets: a URL with a password, and a token of a custom detector that has
+     * been verified by a local server.
+     */
+    @Test
+    void shouldReadFilesystemReportOfTruffleHog3() {
+        var report = parse("truffleHog-3-filesystem.json");
+
+        try (var softly = new SoftAssertions()) {
+            softly.assertThat(report).hasSize(2).hasDuplicatesSize(0);
+            softly.assertThat(report.get(0))
+                    .hasFileName("src/config.yaml")
+                    .hasLineStart(3)
+                    .hasType("URI")
+                    .hasCategory("")
+                    .hasMessage("Secret detected by: URI")
+                    .hasDescription("This detector identifies URLs with embedded credentials, which can be used to "
+                            + "access web resources without explicit user interaction.")
+                    .hasSeverity(Severity.WARNING_NORMAL);
+            softly.assertThat(report.get(1))
+                    .hasFileName("src/config.yaml")
+                    .hasLineStart(2)
+                    .hasType("CustomRegex")
+                    .hasCategory("")
+                    .hasMessage("Secret detected by: CustomRegex (Demo Token)")
+                    .hasDescription("Tokens of the demo service give access to the &lt;demo&gt; API &amp; its data.")
+                    .hasSeverity(Severity.ERROR);
+        }
+    }
+
+    /**
+     * The report has been created with TruffleHog 3.100.0: {@code trufflehog git file://demo --json --no-verification}.
+     * The commits contain only invented secrets. The paths of the repository have been replaced afterwards.
+     */
+    @Test
+    void shouldReadGitReportOfTruffleHog3() {
+        var report = parse("truffleHog-3-git.json");
+
+        try (var softly = new SoftAssertions()) {
+            softly.assertThat(report).hasSize(2).hasDuplicatesSize(0);
+            softly.assertThat(report.get(0))
+                    .hasFileName("src/mirror.yaml")
+                    .hasLineStart(1)
+                    .hasType("URI")
+                    .hasMessage("Secret detected by: URI")
+                    .hasSeverity(Severity.WARNING_NORMAL);
+            softly.assertThat(report.get(1))
+                    .hasFileName("src/config.yaml")
+                    .hasLineStart(3)
+                    .hasType("URI")
+                    .hasMessage("Secret detected by: URI")
+                    .hasSeverity(Severity.WARNING_NORMAL);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"truffleHog-3-filesystem.json", "truffleHog-3-git.json"})
+    void shouldNotShowSecretsOfTruffleHog3(final String fileName) {
+        var report = parse(fileName);
+
+        assertThat(report.stream())
+                .isNotEmpty()
+                .allSatisfy(issue -> assertThat(issue.getMessage()
+                                + issue.getDescription()
+                                + issue.getFileName()
+                                + issue.getType()
+                                + issue.getCategory()
+                                + issue.getPackageName()
+                                + issue.getModuleName())
+                        .doesNotContain("not-a-real-secret", "demo-user"));
+    }
+
+    @Test
+    void shouldHandleMissingFieldsOfTruffleHog3() {
+        var report = parseStringContent("""
+                {"SourceMetadata":{"Data":{"Stdin":{}}},"DetectorName":"Github","Verified":false}
+                {"SourceMetadata":{"Data":null},"DetectorName":"Slack"}
+                {"SourceMetadata":null,"DetectorName":"Stripe"}
+                """);
+
+        assertThat(report).hasSize(3);
+        assertThat(report.stream())
+                .allSatisfy(issue -> assertThat(issue)
+                        .hasFileName("-")
+                        .hasLineStart(0)
+                        .hasDescription("")
+                        .hasSeverity(Severity.WARNING_NORMAL));
+        assertThat(report.get(0)).hasType("Github").hasMessage("Secret detected by: Github");
+    }
+
+    @Test
+    void shouldSkipLogMessages() {
+        var report = parseStringContent("""
+                {"level":"info-0","ts":"2026-12-27T15:01:05+08:00","logger":"trufflehog","msg":"running source"}
+                {"SourceMetadata":{"Data":{"Filesystem":{"file":"app.env","line":7}}},"DetectorName":"URI"}
+                {"level":"info-0","ts":"2026-12-27T15:01:05+08:00","logger":"trufflehog","msg":"finished scanning"}
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0)).hasFileName("app.env").hasLineStart(7).hasType("URI");
+        assertThat(report.getErrorMessages()).isEmpty();
+    }
+
+    @Test
+    void shouldReportSkippedObjectsWithoutTheirContent() {
+        var report = parseStringContent("""
+                {"level":"error","ts":"2026-12-27T15:01:05+08:00","logger":"trufflehog","msg":"not-a-real-secret"}
+                {"branch":"main","path":"app.env","reason":"URI","stringsFound":["not-a-real-secret"]}
+                """);
+
+        assertThat(report).isEmpty();
+        assertThat(report.getErrorMessages())
+                .containsExactly("Skipped 2 JSON values that are neither findings nor info messages of TruffleHog");
+    }
+
+    @Test
+    void shouldReadJsonArrayOfTruffleHog3() {
+        var report = parseStringContent("""
+                [
+                  {"SourceMetadata":{"Data":{"Filesystem":{"file":"app.env","line":7}}},"DetectorName":"URI"},
+                  {"SourceMetadata":{"Data":{"Filesystem":{"file":"app.env","line":8}}},"DetectorName":"Github"},
+                  {"level":"error","ts":"2026-12-27T15:01:05+08:00","logger":"trufflehog","msg":"not-a-real-secret"}
+                ]
+                """);
+
+        assertThat(report).hasSize(2);
+        assertThat(report.get(0)).hasFileName("app.env").hasLineStart(7).hasType("URI");
+        assertThat(report.get(1)).hasFileName("app.env").hasLineStart(8).hasType("Github");
+        assertThat(report.getErrorMessages())
+                .containsExactly("Skipped 1 JSON values that are neither findings nor info messages of TruffleHog");
+    }
+
+    @Test
+    void shouldReadReportsInJsonArray() {
+        var report = parseStringContent("""
+                [
+                  {"results":[{"findings":[{"type":"API Key","file_path":"app.env","line_number":7}]}]},
+                  "trufflehog",
+                  null
+                ]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0)).hasFileName("app.env").hasLineStart(7).hasType("API Key");
+        assertThat(report.getErrorMessages())
+                .containsExactly("Skipped 2 JSON values that are neither findings nor info messages of TruffleHog");
+    }
+
+    @Test
+    void shouldDistinguishCustomDetectors() {
+        var report = parseStringContent("""
+                {"DetectorName":"CustomRegex","ExtraData":{"name":"Token A","response":"not-a-real-secret"}}
+                {"DetectorName":"CustomRegex","ExtraData":{"name":"Token B"}}
+                {"DetectorName":"CustomRegex","ExtraData":null}
+                {"DetectorName":"Github","ExtraData":{"name":"Jane"}}
+                """);
+
+        assertThat(report).hasSize(4).hasDuplicatesSize(0);
+        assertThat(report.get(0)).hasType("CustomRegex").hasMessage("Secret detected by: CustomRegex (Token A)");
+        assertThat(report.get(1)).hasType("CustomRegex").hasMessage("Secret detected by: CustomRegex (Token B)");
+        assertThat(report.get(2)).hasMessage("Secret detected by: CustomRegex");
+        assertThat(report.get(3)).hasMessage("Secret detected by: Github");
+    }
+
+    @Test
+    void shouldReadFileNamesOfOtherSources() {
+        var report = parseStringContent("""
+                {"SourceMetadata":{"Data":{"GCS":{"bucket":"demo","filename":"backup/app.env"}}},"DetectorName":"URI"}
+                {"SourceMetadata":{"Data":{"Artifactory":{"repo":"demo","path":"lib/app.jar"}}},"DetectorName":"URI"}
+                """);
+
+        assertThat(report).hasSize(2);
+        assertThat(report.get(0)).hasFileName("backup/app.env");
+        assertThat(report.get(1)).hasFileName("lib/app.jar");
+    }
+
+    @Test
+    void shouldFailIfReportContainsNulCharacter() {
+        assertThatThrownBy(() -> parseStringContent("{\"DetectorName\":\"URI\"}\n\0{\"DetectorName\":\"Github\"}"))
+                .isInstanceOf(ParsingException.class)
+                .hasMessageContaining("Report contains a NUL character");
+    }
+
+    @Test
+    void shouldReturnEmptyReportForEmptyFile() {
+        assertThat(parseStringContent("")).isEmpty();
+        assertThat(parseStringContent("\n")).isEmpty();
+    }
+
+    @ParameterizedTest(name = "[{index}] Report with the content \"{0}\"")
+    @ValueSource(strings = {"trufflehog command not found", "null", "42"})
+    void shouldFailIfReportIsNotJsonObjectOrArray(final String content) {
+        assertThatThrownBy(() -> parseStringContent(content))
+                .isInstanceOf(ParsingException.class)
+                .hasMessageContaining("Report contains a value that is not a JSON object or array")
+                .hasMessageNotContaining(content);
+    }
+
+    @Test
+    void shouldFailIfOneLineIsBroken() {
+        assertThatThrownBy(() -> parseStringContent("""
+                {"DetectorName":"Github","Verified":false}
+                {"DetectorName":"Sla
+                """)).isInstanceOf(ParsingException.class);
+    }
+
     @Test
     void shouldHandleResultsArray() {
         var report = parse("truffleHog.json");
@@ -88,7 +297,8 @@ class TruffleHogParserTest extends AbstractParserTest {
         var descriptor = new ParserRegistry().get("truffleHog");
 
         assertThat(descriptor.getPattern()).isEqualTo("**/truffleHog.json");
-        assertThat(descriptor.getHelp()).contains("truffleHog filesystem");
+        assertThat(descriptor.getHelp())
+                .contains("trufflehog filesystem /path --json --results=verified &gt; truffleHog.json");
         assertThat(descriptor.getUrl()).isEqualTo("https://github.com/trufflesecurity/trufflehog");
         assertThat(descriptor.getIconUrl())
                 .isEqualTo("https://storage.googleapis.com/trufflehog-static-sources/pixel_pig.png");
