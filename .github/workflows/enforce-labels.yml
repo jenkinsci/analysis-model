@@ -4,15 +4,34 @@ on:
     types: [opened, labeled, unlabeled, synchronize]
 jobs:
   enforce-labels:
-    name: 'Enforce PR labels'
+    name: 'Check PR labels'
     runs-on: ubuntu-latest
     permissions:
       issues: write
       pull-requests: write
+      statuses: write
     steps:
-      - uses: mheap/github-action-required-labels@23e10fde7e062233401931a0eece796cd9bf3177 # v5
+      - id: labels
+        uses: mheap/github-action-required-labels@23e10fde7e062233401931a0eece796cd9bf3177 # v5
         with:
           mode: minimum
           count: 1
           labels: "bug,feature,enhancement,breaking,tests,documentation,internal,dependencies"
           message: "Maintainer needs to assign at least one label before merge"
+          exit_type: success
+      # A commit status is replaced by the next run, while a failed check would stay visible after adding a label
+      - name: Set commit status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ steps.labels.outputs.status }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$STATE" = "success" ]; then
+            DESCRIPTION="Label is assigned"
+          else
+            DESCRIPTION="Maintainer needs to assign at least one label before merge"
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" \
+            -f state="$STATE" \
+            -f context="Enforce PR labels" \
+            -f description="$DESCRIPTION"
