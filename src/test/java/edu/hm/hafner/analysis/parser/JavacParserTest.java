@@ -187,6 +187,11 @@ class JavacParserTest extends AbstractParserTest {
         var errors = parse("kotlin-gradle-error.txt");
 
         assertThat(errors).hasSize(1);
+        assertThat(errors.get(0))
+                .hasSeverity(Severity.ERROR)
+                .hasLineStart(214)
+                .hasColumnStart(35)
+                .hasMessage("Unresolved reference: feth");
     }
 
     /** Verifies that arrays in deprecated methods are correctly handled. */
@@ -316,8 +321,8 @@ class JavacParserTest extends AbstractParserTest {
     }
 
     /**
-     * Parses a warning log written by Gradle containing 2 Kotlin warnings. One in kotlin 1.8 style and the other one in
-     * the old style.
+     * Parses a log written by Gradle containing 6 Kotlin warnings and 1 Kotlin error, in Kotlin 1.8 style and in the
+     * old style.
      */
     @Test
     void kotlin18WarningStyle() {
@@ -336,7 +341,7 @@ class JavacParserTest extends AbstractParserTest {
                 .hasColumnStart(29)
                 .hasFileName("/project/app/src/main/java/ui/Activity.kt");
         assertThat(warnings.get(2))
-                .hasSeverity(Severity.WARNING_NORMAL)
+                .hasSeverity(Severity.ERROR)
                 .hasLineStart(425)
                 .hasColumnStart(29)
                 .hasFileName("/project/app/src/main/java/ui/Activity.kt")
@@ -388,7 +393,7 @@ class JavacParserTest extends AbstractParserTest {
                 .hasColumnStart(29)
                 .hasFileName("/project/app/src/main/java/ui/Activity.kt");
         assertThat(warnings.get(2))
-                .hasSeverity(Severity.WARNING_NORMAL)
+                .hasSeverity(Severity.ERROR)
                 .hasLineStart(425)
                 .hasColumnStart(29)
                 .hasFileName("/project/app/src/main/java/ui/Activity.kt")
