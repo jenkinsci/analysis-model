@@ -103,7 +103,7 @@ class TruffleHogParserTest extends AbstractParserTest {
                     .hasLineStart(2)
                     .hasType("CustomRegex")
                     .hasCategory("")
-                    .hasMessage("Secret detected by: CustomRegex")
+                    .hasMessage("Secret detected by: CustomRegex (Demo Token)")
                     .hasDescription("Tokens of the demo service give access to the &lt;demo&gt; API &amp; its data.")
                     .hasSeverity(Severity.ERROR);
         }
@@ -179,6 +179,87 @@ class TruffleHogParserTest extends AbstractParserTest {
 
         assertThat(report).hasSize(1);
         assertThat(report.get(0)).hasFileName("app.env").hasLineStart(7).hasType("URI");
+        assertThat(report.getErrorMessages()).isEmpty();
+    }
+
+    @Test
+    void shouldReportSkippedObjectsWithoutTheirContent() {
+        var report = parseStringContent("""
+                {"level":"error","ts":"2026-12-27T15:01:05+08:00","logger":"trufflehog","msg":"not-a-real-secret"}
+                {"branch":"main","path":"app.env","reason":"URI","stringsFound":["not-a-real-secret"]}
+                """);
+
+        assertThat(report).isEmpty();
+        assertThat(report.getErrorMessages())
+                .containsExactly("Skipped 2 JSON values that are neither findings nor info messages of TruffleHog");
+    }
+
+    @Test
+    void shouldReadJsonArrayOfTruffleHog3() {
+        var report = parseStringContent("""
+                [
+                  {"SourceMetadata":{"Data":{"Filesystem":{"file":"app.env","line":7}}},"DetectorName":"URI"},
+                  {"SourceMetadata":{"Data":{"Filesystem":{"file":"app.env","line":8}}},"DetectorName":"Github"},
+                  {"level":"error","ts":"2026-12-27T15:01:05+08:00","logger":"trufflehog","msg":"not-a-real-secret"}
+                ]
+                """);
+
+        assertThat(report).hasSize(2);
+        assertThat(report.get(0)).hasFileName("app.env").hasLineStart(7).hasType("URI");
+        assertThat(report.get(1)).hasFileName("app.env").hasLineStart(8).hasType("Github");
+        assertThat(report.getErrorMessages())
+                .containsExactly("Skipped 1 JSON values that are neither findings nor info messages of TruffleHog");
+    }
+
+    @Test
+    void shouldReadReportsInJsonArray() {
+        var report = parseStringContent("""
+                [
+                  {"results":[{"findings":[{"type":"API Key","file_path":"app.env","line_number":7}]}]},
+                  "trufflehog",
+                  null
+                ]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0)).hasFileName("app.env").hasLineStart(7).hasType("API Key");
+        assertThat(report.getErrorMessages())
+                .containsExactly("Skipped 2 JSON values that are neither findings nor info messages of TruffleHog");
+    }
+
+    @Test
+    void shouldDistinguishCustomDetectors() {
+        var report = parseStringContent("""
+                {"DetectorName":"CustomRegex","ExtraData":{"name":"Token A","response":"not-a-real-secret"}}
+                {"DetectorName":"CustomRegex","ExtraData":{"name":"Token B"}}
+                {"DetectorName":"CustomRegex","ExtraData":null}
+                {"DetectorName":"Github","ExtraData":{"name":"Jane"}}
+                """);
+
+        assertThat(report).hasSize(4).hasDuplicatesSize(0);
+        assertThat(report.get(0)).hasType("CustomRegex").hasMessage("Secret detected by: CustomRegex (Token A)");
+        assertThat(report.get(1)).hasType("CustomRegex").hasMessage("Secret detected by: CustomRegex (Token B)");
+        assertThat(report.get(2)).hasMessage("Secret detected by: CustomRegex");
+        assertThat(report.get(3)).hasMessage("Secret detected by: Github");
+    }
+
+    @Test
+    void shouldReadFileNamesOfOtherSources() {
+        var report = parseStringContent("""
+                {"SourceMetadata":{"Data":{"GCS":{"bucket":"demo","filename":"backup/app.env"}}},"DetectorName":"URI"}
+                {"SourceMetadata":{"Data":{"Artifactory":{"repo":"demo","path":"lib/app.jar"}}},"DetectorName":"URI"}
+                """);
+
+        assertThat(report).hasSize(2);
+        assertThat(report.get(0)).hasFileName("backup/app.env");
+        assertThat(report.get(1)).hasFileName("lib/app.jar");
+    }
+
+    @Test
+    void shouldFailIfReportContainsNulCharacter() {
+        assertThatThrownBy(() -> parseStringContent("{\"DetectorName\":\"URI\"}\n\0{\"DetectorName\":\"Github\"}"))
+                .isInstanceOf(ParsingException.class)
+                .hasMessageContaining("Report contains a NUL character");
     }
 
     @Test

@@ -8,6 +8,7 @@ import edu.hm.hafner.analysis.ParsingException;
 import edu.hm.hafner.analysis.ReaderFactory;
 import edu.hm.hafner.analysis.Report;
 import edu.hm.hafner.analysis.Severity;
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.Serial;
 import org.apache.commons.lang3.StringUtils;
@@ -42,20 +43,31 @@ public class TruffleHogParser extends JsonIssueParser {
     private static final String TRUFFLEHOG_3_SOURCE_METADATA = "SourceMetadata";
     private static final String TRUFFLEHOG_3_DATA = "Data";
     private static final String TRUFFLEHOG_3_FILE = "file";
+    private static final String TRUFFLEHOG_3_FILE_NAME = "filename"; // Google Cloud Storage
+    private static final String TRUFFLEHOG_3_PATH = "path"; // Artifactory
     private static final String TRUFFLEHOG_3_LINE = "line";
+    private static final String TRUFFLEHOG_3_CUSTOM_DETECTOR = "CustomRegex";
+    private static final String TRUFFLEHOG_3_EXTRA_DATA = "ExtraData";
+    private static final String TRUFFLEHOG_3_NAME = "name";
+    private static final String TRUFFLEHOG_3_LOG_LEVEL = "level";
 
     @Override
     protected Report parseReport(final ReaderFactory readerFactory) throws ParsingException {
         var report = new Report();
-        try (var reader = readerFactory.create();
+        try (var reader = new BufferedReader(readerFactory.create());
                 var issueBuilder = new IssueBuilder()) {
             var tokener = new JSONTokener(reader);
+            var skippedValues = 0;
             while (tokener.nextClean() != 0) {
                 tokener.back();
                 var parsedValue = tokener.nextValue();
                 if (parsedValue instanceof final JSONObject jsonObject) {
+                    if (isUnknown(jsonObject)) {
+                        skippedValues++;
+                    }
                     parseJsonObject(report, jsonObject, issueBuilder);
                 } else if (parsedValue instanceof final JSONArray jsonArray) {
+                    skippedValues += countUnknown(jsonArray);
                     parseJsonArray(report, jsonArray, issueBuilder);
                 } else {
                     // Do not show the value, it might be a part of a secret
@@ -63,10 +75,35 @@ public class TruffleHogParser extends JsonIssueParser {
                             readerFactory, "Report contains a value that is not a JSON object or array");
                 }
             }
+            if (reader.read() != -1) { // the tokener also stops at a NUL character
+                throw new ParsingException(readerFactory, "Report contains a NUL character");
+            }
+            if (skippedValues > 0) {
+                report.logError(
+                        "Skipped %d JSON values that are neither findings nor info messages of TruffleHog",
+                        skippedValues);
+            }
         } catch (IOException | JSONException e) {
             throw new ParsingException(e, readerFactory);
         }
         return report;
+    }
+
+    private int countUnknown(final JSONArray jsonArray) {
+        var unknown = 0;
+        for (int i = 0; i < jsonArray.length(); i++) {
+            var element = jsonArray.optJSONObject(i);
+            if (element == null || !element.has(FINDINGS) && isUnknown(element)) {
+                unknown++;
+            }
+        }
+        return unknown;
+    }
+
+    private boolean isUnknown(final JSONObject jsonObject) {
+        return !jsonObject.has(RESULTS)
+                && !jsonObject.has(TRUFFLEHOG_3_DETECTOR_NAME)
+                && !jsonObject.optString(TRUFFLEHOG_3_LOG_LEVEL).startsWith("info");
     }
 
     @Override
@@ -93,6 +130,8 @@ public class TruffleHogParser extends JsonIssueParser {
                     var finding = findings.getJSONObject(j);
                     report.add(convertToIssue(finding, issueBuilder));
                 }
+            } else if (result != null) {
+                parseJsonObject(report, result, issueBuilder);
             }
         }
     }
@@ -120,13 +159,23 @@ public class TruffleHogParser extends JsonIssueParser {
 
         return issueBuilder
                 .setType(detector)
-                .setMessage("Secret detected by: " + detector)
+                .setMessage("Secret detected by: " + detector + getCustomName(finding))
                 .setDescription(text(finding.optString(TRUFFLEHOG_3_DETECTOR_DESCRIPTION))
                         .render())
-                .setFileName(source.optString(TRUFFLEHOG_3_FILE))
+                .setFileName(firstNonBlank(source, TRUFFLEHOG_3_FILE, TRUFFLEHOG_3_FILE_NAME, TRUFFLEHOG_3_PATH))
                 .setLineStart(source.optInt(TRUFFLEHOG_3_LINE))
                 .setSeverity(finding.optBoolean(TRUFFLEHOG_3_VERIFIED) ? Severity.ERROR : Severity.WARNING_NORMAL)
                 .buildAndClean();
+    }
+
+    /* All custom detectors have the same detector name. The other extra data might contain a part of a secret. */
+    private String getCustomName(final JSONObject finding) {
+        if (!TRUFFLEHOG_3_CUSTOM_DETECTOR.equals(finding.optString(TRUFFLEHOG_3_DETECTOR_NAME))) {
+            return StringUtils.EMPTY;
+        }
+        var name =
+                finding.optJSONObject(TRUFFLEHOG_3_EXTRA_DATA, new JSONObject()).optString(TRUFFLEHOG_3_NAME);
+        return StringUtils.isBlank(name) ? StringUtils.EMPTY : " (" + name + ")";
     }
 
     /* The location is stored in a single property that is named after the scanned source, e.g., Filesystem or Git. */
