@@ -4,6 +4,7 @@ import edu.hm.hafner.analysis.Issue;
 import edu.hm.hafner.analysis.IssueBuilder;
 import edu.hm.hafner.analysis.Report;
 import java.io.Serial;
+import org.apache.commons.lang3.StringUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -24,6 +25,7 @@ public class CheckovParser extends JsonIssueParser {
     private static final String CHECK_NAME = "check_name";
     private static final String SEVERITY = "severity";
     private static final String FILE_PATH = "file_path";
+    private static final String REPO_FILE_PATH = "repo_file_path";
     private static final String FILE_LINE_RANGE = "file_line_range";
     private static final String RESOURCE = "resource";
     private static final String GUIDELINE = "guideline";
@@ -62,13 +64,25 @@ public class CheckovParser extends JsonIssueParser {
                 .setType(failedCheck.optString(CHECK_ID, "-"))
                 .setMessage(failedCheck.optString(CHECK_NAME, "-"))
                 .guessSeverity(failedCheck.optString(SEVERITY, "warning"))
-                .setFileName(failedCheck.optString(FILE_PATH))
+                .setFileName(getFileName(failedCheck))
                 .setCategory(failedCheck.optString(RESOURCE))
                 .setDescription(failedCheck.optString(GUIDELINE));
 
         applyLineRange(failedCheck.optJSONArray(FILE_LINE_RANGE), issueBuilder);
 
         return issueBuilder.buildAndClean();
+    }
+
+    /**
+     * Returns the file name of the failed check as a relative path. Checkov writes all paths with a leading slash, even
+     * though they are relative: {@code repo_file_path} is relative to the working directory, {@code file_path} is
+     * relative to the scanned directory.
+     *
+     * @param failedCheck the failed check
+     * @return the relative path of the file, or an empty string if there is no path
+     */
+    private String getFileName(final JSONObject failedCheck) {
+        return StringUtils.stripStart(firstNonBlank(failedCheck, REPO_FILE_PATH, FILE_PATH), "/");
     }
 
     private void applyLineRange(final JSONArray fileLineRange, final IssueBuilder issueBuilder) {
