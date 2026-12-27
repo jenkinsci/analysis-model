@@ -18,18 +18,13 @@ public class ReviveParser extends JsonIssueParser {
     @Serial
     private static final long serialVersionUID = 6839204587125048264L;
 
-    /** Revive writes {@code null} rather than an empty array if there are no failures. */
-    private static final String NO_FAILURES = "null";
-
     private static final String LINE = "Line";
     private static final String COLUMN = "Column";
 
+    /** Revive writes {@code null} rather than an empty array if there are no failures. */
     @Override
-    protected Report parseReport(final ReaderFactory readerFactory) {
-        if (NO_FAILURES.equals(readerFactory.readString().trim())) {
-            return new Report();
-        }
-        return super.parseReport(readerFactory);
+    protected Report parseNull(final ReaderFactory readerFactory) {
+        return new Report();
     }
 
     @Override
@@ -46,7 +41,7 @@ public class ReviveParser extends JsonIssueParser {
         var position = failure.optJSONObject("Position", new JSONObject());
         var start = position.optJSONObject("Start", new JSONObject());
         applyStart(start, issueBuilder, LINE, COLUMN);
-        applyEnd(position.optJSONObject("End"), issueBuilder, LINE, COLUMN);
+        applyEnd(position.optJSONObject("End", new JSONObject()), issueBuilder);
 
         return issueBuilder
                 .setFileName(start.optString("Filename"))
@@ -55,6 +50,13 @@ public class ReviveParser extends JsonIssueParser {
                 .setMessage(failure.optString("Failure"))
                 .guessSeverity(failure.optString("Severity", "warning"))
                 .buildAndClean();
+    }
+
+    private void applyEnd(final JSONObject end, final IssueBuilder issueBuilder) {
+        var column = end.optInt(COLUMN);
+        issueBuilder
+                .setLineEnd(end.optInt(LINE))
+                .setColumnEnd(column > 1 ? column - 1 : column); // the end position in Go is exclusive
     }
 
     @Override

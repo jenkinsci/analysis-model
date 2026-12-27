@@ -135,7 +135,7 @@ class ReviveParserTest extends AbstractParserTest {
                 .hasLineStart(10)
                 .hasLineEnd(10)
                 .hasColumnStart(6)
-                .hasColumnEnd(16)
+                .hasColumnEnd(15)
                 .hasCategory("naming")
                 .hasMessage("don't use underscores in Go names; var item_count should be itemCount")
                 .hasSeverity(Severity.ERROR);
@@ -144,7 +144,7 @@ class ReviveParserTest extends AbstractParserTest {
                 .hasLineStart(9)
                 .hasLineEnd(11)
                 .hasColumnStart(9)
-                .hasColumnEnd(3)
+                .hasColumnEnd(2)
                 .hasCategory("style")
                 .hasSeverity(Severity.WARNING_NORMAL);
         // Revive writes an empty end position for this rule
