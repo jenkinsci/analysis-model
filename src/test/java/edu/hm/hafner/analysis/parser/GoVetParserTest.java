@@ -6,6 +6,7 @@ import edu.hm.hafner.analysis.Report;
 import edu.hm.hafner.analysis.Severity;
 import edu.hm.hafner.analysis.assertions.SoftAssertions;
 import edu.hm.hafner.analysis.registry.AbstractParserTest;
+import org.junit.jupiter.api.Test;
 
 /** Tests the class {@link GoVetParser}. */
 class GoVetParserTest extends AbstractParserTest {
@@ -16,6 +17,52 @@ class GoVetParserTest extends AbstractParserTest {
     @Override
     protected GoVetParser createParser() {
         return new GoVetParser();
+    }
+
+    @Test
+    void shouldParseOptionalColumn() {
+        var report = parseStringContent("""
+                ./main.go:12:5: unreachable code
+                C:\\src\\main.go:12:5: unreachable code
+                main.go:12: 404: missing
+                """);
+
+        assertThat(report).hasSize(3);
+        assertThat(report.get(0))
+                .hasFileName("./main.go")
+                .hasLineStart(12)
+                .hasColumnStart(5)
+                .hasMessage("unreachable code");
+        assertThat(report.get(1))
+                .hasFileName("C:/src/main.go")
+                .hasLineStart(12)
+                .hasColumnStart(5)
+                .hasMessage("unreachable code");
+        assertThat(report.get(2))
+                .hasFileName("main.go")
+                .hasLineStart(12)
+                .hasColumnStart(0)
+                .hasMessage("404: missing");
+    }
+
+    @Test
+    void shouldStripVetPrefixFromFileName() {
+        var report = parseStringContent("""
+                vet: ./main.go:3:7: undefined: x
+                vet: ./other.go:5: undefined: y
+                """);
+
+        assertThat(report).hasSize(2);
+        assertThat(report.get(0))
+                .hasFileName("./main.go")
+                .hasLineStart(3)
+                .hasColumnStart(7)
+                .hasMessage("undefined: x");
+        assertThat(report.get(1))
+                .hasFileName("./other.go")
+                .hasLineStart(5)
+                .hasColumnStart(0)
+                .hasMessage("undefined: y");
     }
 
     @Override
