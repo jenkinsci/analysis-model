@@ -60,9 +60,9 @@ public class PyrightParser extends JsonIssueParser {
         var start = range.optJSONObject(START);
         var end = range.optJSONObject(END);
 
-        // Pyright uses 0-based line numbers; convert to 1-based
+        // Pyright uses 0-based lines and characters, and the end character is exclusive
         if (start != null) {
-            issueBuilder.setLineStart(start.optInt(LINE) + 1).setColumnStart(start.optInt(CHARACTER));
+            issueBuilder.setLineStart(start.optInt(LINE) + 1).setColumnStart(start.optInt(CHARACTER) + 1);
         }
         if (end != null) {
             issueBuilder.setLineEnd(end.optInt(LINE) + 1).setColumnEnd(end.optInt(CHARACTER));
