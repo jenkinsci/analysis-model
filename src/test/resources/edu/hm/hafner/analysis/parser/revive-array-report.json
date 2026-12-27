@@ -1,0 +1,266 @@
+[
+    {
+        "Severity": "warning",
+        "Failure": "file length is 12 lines, which exceeds the limit of 10",
+        "RuleName": "file-length-limit",
+        "Category": "style",
+        "Position": {
+            "Start": {
+                "Filename": "main.go",
+                "Offset": 0,
+                "Line": 12,
+                "Column": 0
+            },
+            "End": {
+                "Filename": "",
+                "Offset": 0,
+                "Line": 0,
+                "Column": 0
+            }
+        },
+        "Confidence": 1,
+        "ReplacementLine": ""
+    },
+    {
+        "Severity": "warning",
+        "Failure": "file length is 18 lines, which exceeds the limit of 10",
+        "RuleName": "file-length-limit",
+        "Category": "style",
+        "Position": {
+            "Start": {
+                "Filename": "internal/store/store.go",
+                "Offset": 0,
+                "Line": 18,
+                "Column": 0
+            },
+            "End": {
+                "Filename": "",
+                "Offset": 0,
+                "Line": 0,
+                "Column": 0
+            }
+        },
+        "Confidence": 1,
+        "ReplacementLine": ""
+    },
+    {
+        "Severity": "warning",
+        "Failure": "exported function Load should have comment or be unexported",
+        "RuleName": "exported",
+        "Category": "comments",
+        "Position": {
+            "Start": {
+                "Filename": "internal/store/store.go",
+                "Offset": 78,
+                "Line": 6,
+                "Column": 1
+            },
+            "End": {
+                "Filename": "internal/store/store.go",
+                "Offset": 191,
+                "Line": 12,
+                "Column": 2
+            }
+        },
+        "Confidence": 1,
+        "ReplacementLine": ""
+    },
+    {
+        "Severity": "warning",
+        "Failure": "exported type Item should have comment or be unexported",
+        "RuleName": "exported",
+        "Category": "comments",
+        "Position": {
+            "Start": {
+                "Filename": "internal/store/store.go",
+                "Offset": 198,
+                "Line": 14,
+                "Column": 6
+            },
+            "End": {
+                "Filename": "internal/store/store.go",
+                "Offset": 224,
+                "Line": 14,
+                "Column": 32
+            }
+        },
+        "Confidence": 1,
+        "ReplacementLine": ""
+    },
+    {
+        "Severity": "warning",
+        "Failure": "exported method Item.Rename should have comment or be unexported",
+        "RuleName": "exported",
+        "Category": "comments",
+        "Position": {
+            "Start": {
+                "Filename": "internal/store/store.go",
+                "Offset": 226,
+                "Line": 16,
+                "Column": 1
+            },
+            "End": {
+                "Filename": "internal/store/store.go",
+                "Offset": 297,
+                "Line": 18,
+                "Column": 2
+            }
+        },
+        "Confidence": 1,
+        "ReplacementLine": ""
+    },
+    {
+        "Severity": "warning",
+        "Failure": "if block ends with a return statement, so drop this else and outdent its block",
+        "RuleName": "indent-error-flow",
+        "Category": "style",
+        "Position": {
+            "Start": {
+                "Filename": "internal/store/store.go",
+                "Offset": 172,
+                "Line": 9,
+                "Column": 9
+            },
+            "End": {
+                "Filename": "internal/store/store.go",
+                "Offset": 189,
+                "Line": 11,
+                "Column": 3
+            }
+        },
+        "Confidence": 1,
+        "ReplacementLine": ""
+    },
+    {
+        "Severity": "warning",
+        "Failure": "receiver name should be a reflection of its identity; don't use generic names such as \"this\" or \"self\"",
+        "RuleName": "receiver-naming",
+        "Category": "naming",
+        "Position": {
+            "Start": {
+                "Filename": "internal/store/store.go",
+                "Offset": 226,
+                "Line": 16,
+                "Column": 1
+            },
+            "End": {
+                "Filename": "internal/store/store.go",
+                "Offset": 297,
+                "Line": 18,
+                "Column": 2
+            }
+        },
+        "Confidence": 1,
+        "ReplacementLine": ""
+    },
+    {
+        "Severity": "warning",
+        "Failure": "parameter 'force' seems to be unused, consider removing or renaming it as _",
+        "RuleName": "unused-parameter",
+        "Category": "bad practice",
+        "Position": {
+            "Start": {
+                "Filename": "internal/store/store.go",
+                "Offset": 264,
+                "Line": 16,
+                "Column": 39
+            },
+            "End": {
+                "Filename": "internal/store/store.go",
+                "Offset": 269,
+                "Line": 16,
+                "Column": 44
+            }
+        },
+        "Confidence": 1,
+        "ReplacementLine": ""
+    },
+    {
+        "Severity": "warning",
+        "Failure": "error strings should not be capitalized or end with punctuation or a newline",
+        "RuleName": "error-strings",
+        "Category": "errors",
+        "Position": {
+            "Start": {
+                "Filename": "internal/store/store.go",
+                "Offset": 146,
+                "Line": 8,
+                "Column": 21
+            },
+            "End": {
+                "Filename": "internal/store/store.go",
+                "Offset": 162,
+                "Line": 8,
+                "Column": 37
+            }
+        },
+        "Confidence": 0.8,
+        "ReplacementLine": ""
+    },
+    {
+        "Severity": "warning",
+        "Failure": "should drop = 0 from declaration of var item_count; it is the zero value",
+        "RuleName": "var-declaration",
+        "Category": "zero-value",
+        "Position": {
+            "Start": {
+                "Filename": "main.go",
+                "Offset": 105,
+                "Line": 10,
+                "Column": 23
+            },
+            "End": {
+                "Filename": "main.go",
+                "Offset": 106,
+                "Line": 10,
+                "Column": 24
+            }
+        },
+        "Confidence": 0.9,
+        "ReplacementLine": ""
+    },
+    {
+        "Severity": "error",
+        "Failure": "don't use underscores in Go names; var item_count should be itemCount",
+        "RuleName": "var-naming",
+        "Category": "naming",
+        "Position": {
+            "Start": {
+                "Filename": "main.go",
+                "Offset": 88,
+                "Line": 10,
+                "Column": 6
+            },
+            "End": {
+                "Filename": "main.go",
+                "Offset": 98,
+                "Line": 10,
+                "Column": 16
+            }
+        },
+        "Confidence": 0.9,
+        "ReplacementLine": ""
+    },
+    {
+        "Severity": "warning",
+        "Failure": "should have a package comment",
+        "RuleName": "package-comments",
+        "Category": "comments",
+        "Position": {
+            "Start": {
+                "Filename": "main.go",
+                "Offset": 0,
+                "Line": 1,
+                "Column": 1
+            },
+            "End": {
+                "Filename": "main.go",
+                "Offset": 12,
+                "Line": 1,
+                "Column": 13
+            }
+        },
+        "Confidence": 1,
+        "ReplacementLine": ""
+    }
+]

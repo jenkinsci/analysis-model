@@ -82,6 +82,13 @@ class CargoAuditParserTest extends AbstractParserTest {
     }
 
     @Test
+    void shouldRejectNullReport() {
+        assertThatThrownBy(() -> parseStringContent("null"))
+                .isInstanceOf(ParsingException.class)
+                .hasMessageContaining("Cannot process parsed JSON object 'null'");
+    }
+
+    @Test
     void emptyVulnerabilities() {
         var report = parseStringContent("""
                 {

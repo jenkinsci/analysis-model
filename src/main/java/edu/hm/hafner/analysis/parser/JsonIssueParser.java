@@ -40,6 +40,8 @@ public abstract class JsonIssueParser extends IssueParser {
                 parseJsonObject(report, jsonReport, issueBuilder);
             } else if (parsedValue instanceof final JSONArray jsonReport) {
                 parseJsonArray(report, jsonReport, issueBuilder);
+            } else if (JSONObject.NULL.equals(parsedValue)) {
+                return parseNull(readerFactory);
             } else {
                 throw new ParsingException(readerFactory, "Cannot process parsed JSON object '%s'", parsedValue);
             }
@@ -74,6 +76,17 @@ public abstract class JsonIssueParser extends IssueParser {
      */
     protected void parseJsonArray(final Report report, final JSONArray jsonReport, final IssueBuilder issueBuilder) {
         // by default, no issues are reported
+    }
+
+    /**
+     * Handles a report that contains just the JSON value {@code null}. By default, such a report is not valid.
+     *
+     * @param readerFactory provides a reader to the report
+     * @return the report to use
+     * @throws ParsingException if the parser does not expect such a report
+     */
+    protected Report parseNull(final ReaderFactory readerFactory) throws ParsingException {
+        throw new ParsingException(readerFactory, "Cannot process parsed JSON object '%s'", JSONObject.NULL);
     }
 
     protected void applyStart(
