@@ -1,0 +1,12 @@
+error: cannot parse: src/bad.py:1:7
+    return if you can
+          ^
+ParseError: bad input
+would reformat src/fmt.py
+error: cannot parse: src/my dir/eof.py:2:6
+    print(
+         ^
+TokenError: Unexpected EOF in multi-line statement
+Oh no!
+💥 💔 💥
+1 file would be reformatted, 2 files would fail to reformat.
