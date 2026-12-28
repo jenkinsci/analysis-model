@@ -30,6 +30,11 @@ public abstract class JsonIssueParser extends IssueParser {
     @Serial
     private static final long serialVersionUID = -4062256623915009878L;
 
+    private static final String RANGE_START = "start";
+    private static final String RANGE_END = "end";
+    private static final String RANGE_LINE = "line";
+    private static final String RANGE_CHARACTER = "character";
+
     @Override
     protected Report parseReport(final ReaderFactory readerFactory) throws ParsingException {
         var report = new Report();
@@ -111,6 +116,44 @@ public abstract class JsonIssueParser extends IssueParser {
         }
 
         issueBuilder.setLineEnd(end.optInt(lineKey)).setColumnEnd(end.optInt(columnKey));
+    }
+
+    /**
+     * Applies a range in the format of the Language Server Protocol: an object with a {@code start} and an {@code end}
+     * position, each with a {@code line} and a {@code character}. Lines and characters are 0-based, and the end
+     * character is exclusive. So lines and the start column are converted to 1-based values, while the end character
+     * already is the 1-based end column. An empty range within a line marks the start position. A position without a
+     * line is skipped.
+     *
+     * @param range the range, may be {@code null}
+     * @param issueBuilder the issue builder to set the location
+     */
+    protected void applyZeroBasedRange(@CheckForNull final JSONObject range, final IssueBuilder issueBuilder) {
+        if (range == null) {
+            return;
+        }
+
+        var start = optPosition(range, RANGE_START);
+        var end = optPosition(range, RANGE_END);
+        if (start != null) {
+            issueBuilder.setLineStart(start.optInt(RANGE_LINE) + 1).setColumnStart(start.optInt(RANGE_CHARACTER) + 1);
+        }
+        if (end != null) {
+            int columnEnd = end.optInt(RANGE_CHARACTER);
+            if (start != null && start.optInt(RANGE_LINE) == end.optInt(RANGE_LINE)) {
+                columnEnd = Math.max(columnEnd, start.optInt(RANGE_CHARACTER) + 1);
+            }
+            issueBuilder.setLineEnd(end.optInt(RANGE_LINE) + 1).setColumnEnd(columnEnd);
+        }
+    }
+
+    @CheckForNull
+    private static JSONObject optPosition(final JSONObject range, final String key) {
+        var position = range.optJSONObject(key);
+        if (position == null || !position.has(RANGE_LINE)) {
+            return null;
+        }
+        return position;
     }
 
     protected static String firstNonBlank(@CheckForNull final JSONObject jsonObject, final String... keys) {

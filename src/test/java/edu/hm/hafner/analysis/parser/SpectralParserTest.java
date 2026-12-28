@@ -30,9 +30,9 @@ class SpectralParserTest extends AbstractParserTest {
 
         softly.assertThat(report.get(0))
                 .hasFileName("openapi/petstore.yaml")
-                .hasLineStart(12)
-                .hasColumnStart(4)
-                .hasLineEnd(12)
+                .hasLineStart(13)
+                .hasColumnStart(5)
+                .hasLineEnd(13)
                 .hasColumnEnd(16)
                 .hasType("oas3-operation-security-defined")
                 .hasMessage("Operation must define security requirements.")
@@ -40,9 +40,9 @@ class SpectralParserTest extends AbstractParserTest {
 
         softly.assertThat(report.get(1))
                 .hasFileName("openapi/petstore.yaml")
-                .hasLineStart(2)
-                .hasColumnStart(2)
-                .hasLineEnd(2)
+                .hasLineStart(3)
+                .hasColumnStart(3)
+                .hasLineEnd(3)
                 .hasColumnEnd(14)
                 .hasType("info-contact")
                 .hasMessage("Info object should contain contact details.")
@@ -50,9 +50,9 @@ class SpectralParserTest extends AbstractParserTest {
 
         softly.assertThat(report.get(2))
                 .hasFileName("openapi/petstore.yaml")
-                .hasLineStart(25)
-                .hasColumnStart(6)
-                .hasLineEnd(25)
+                .hasLineStart(26)
+                .hasColumnStart(7)
+                .hasLineEnd(26)
                 .hasColumnEnd(18)
                 .hasType("operation-tags")
                 .hasMessage("Operation should have non-empty tags array.")
@@ -128,9 +128,9 @@ class SpectralParserTest extends AbstractParserTest {
                 .hasType("operation-description")
                 .hasMessage("Operation should have a description.")
                 .hasSeverity(Severity.WARNING_LOW)
-                .hasLineStart(30)
-                .hasColumnStart(8)
-                .hasLineEnd(30)
+                .hasLineStart(31)
+                .hasColumnStart(9)
+                .hasLineEnd(31)
                 .hasColumnEnd(19);
     }
 
@@ -331,15 +331,133 @@ class SpectralParserTest extends AbstractParserTest {
 
         assertThat(report).hasSize(2);
         assertThat(report.get(0))
-                .hasLineStart(8)
-                .hasColumnStart(2)
-                .hasLineEnd(8)
-                .hasColumnEnd(2);
+                .hasLineStart(9)
+                .hasColumnStart(3)
+                .hasLineEnd(9)
+                .hasColumnEnd(3);
         assertThat(report.get(1))
-                .hasLineStart(12)
+                .hasLineStart(13)
                 .hasColumnStart(5)
-                .hasLineEnd(12)
+                .hasLineEnd(13)
                 .hasColumnEnd(5);
+    }
+
+    @Test
+    void shouldConvertZeroBasedRangeAtStartOfDocument() {
+        var report = parseStringContent("""
+                [
+                    {
+                        "code": "oas3-api-servers",
+                        "message": "OpenAPI servers must be present and non-empty array.",
+                        "severity": 1,
+                        "source": "openapi/petstore.yaml",
+                        "range": {
+                            "start": {
+                                "line": 0,
+                                "character": 0
+                            },
+                            "end": {
+                                "line": 0,
+                                "character": 7
+                            }
+                        }
+                    }
+                ]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasLineStart(1)
+                .hasColumnStart(1)
+                .hasLineEnd(1)
+                .hasColumnEnd(7);
+    }
+
+    @Test
+    void shouldMarkStartOfEmptyRangeWithinLine() {
+        var report = parseStringContent("""
+                [
+                    {
+                        "code": "oas3-schema",
+                        "message": "Property must have a value.",
+                        "severity": 0,
+                        "source": "openapi/petstore.yaml",
+                        "range": {
+                            "start": {
+                                "line": 8,
+                                "character": 2
+                            },
+                            "end": {
+                                "line": 8,
+                                "character": 2
+                            }
+                        }
+                    }
+                ]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasLineStart(9)
+                .hasColumnStart(3)
+                .hasLineEnd(9)
+                .hasColumnEnd(3);
+    }
+
+    @Test
+    void shouldConvertRangeOverSeveralLines() {
+        var report = parseStringContent("""
+                [
+                    {
+                        "code": "operation-tags",
+                        "message": "Operation should have non-empty tags array.",
+                        "severity": 1,
+                        "source": "openapi/petstore.yaml",
+                        "range": {
+                            "start": {
+                                "line": 3,
+                                "character": 4
+                            },
+                            "end": {
+                                "line": 5,
+                                "character": 2
+                            }
+                        }
+                    }
+                ]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasLineStart(4)
+                .hasColumnStart(5)
+                .hasLineEnd(6)
+                .hasColumnEnd(2);
+    }
+
+    @Test
+    void shouldSkipPositionsWithoutLine() {
+        var report = parseStringContent("""
+                [
+                    {
+                        "code": "empty-positions",
+                        "message": "Start and end have no line.",
+                        "severity": 1,
+                        "source": "openapi/petstore.yaml",
+                        "range": {
+                            "start": {},
+                            "end": {}
+                        }
+                    }
+                ]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasLineStart(0)
+                .hasColumnStart(0)
+                .hasLineEnd(0)
+                .hasColumnEnd(0);
     }
 
     @Test

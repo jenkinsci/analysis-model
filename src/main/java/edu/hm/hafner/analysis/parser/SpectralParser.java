@@ -27,10 +27,6 @@ public class SpectralParser extends JsonIssueParser {
     private static final String SEVERITY = "severity";
     private static final String SOURCE = "source";
     private static final String RANGE = "range";
-    private static final String START = "start";
-    private static final String END = "end";
-    private static final String LINE = "line";
-    private static final String CHARACTER = "character";
     private static final Map<String, Severity> STRING_SEVERITIES = createSeverityMapping();
 
     @Override
@@ -66,7 +62,7 @@ public class SpectralParser extends JsonIssueParser {
                 .setFileName(jsonIssue.optString(SOURCE, "-"));
 
         applySeverity(jsonIssue.opt(SEVERITY), issueBuilder);
-        applyRange(jsonIssue.optJSONObject(RANGE), issueBuilder);
+        applyZeroBasedRange(jsonIssue.optJSONObject(RANGE), issueBuilder);
 
         return issueBuilder.buildAndClean();
     }
@@ -101,14 +97,5 @@ public class SpectralParser extends JsonIssueParser {
         mapping.put("hint", Severity.WARNING_LOW);
 
         return mapping;
-    }
-
-    private void applyRange(@CheckForNull final JSONObject range, final IssueBuilder issueBuilder) {
-        if (range == null) {
-            return;
-        }
-
-        applyStart(range.optJSONObject(START), issueBuilder, LINE, CHARACTER);
-        applyEnd(range.optJSONObject(END), issueBuilder, LINE, CHARACTER);
     }
 }
