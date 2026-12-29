@@ -29,35 +29,35 @@ class PsalmParserTest extends AbstractParserTest {
         softly.assertThat(report).hasSize(3);
 
         softly.assertThat(report.get(0))
-                .hasFileName("src/Service/UserService.php")
-                .hasLineStart(12)
+                .hasFileName("src/NotificationSender.php")
+                .hasLineStart(10)
                 .hasLineEnd(12)
-                .hasColumnStart(15)
-                .hasColumnEnd(33)
-                .hasType("UndefinedMethod")
-                .hasMessage("Method App\\Service\\UserService::findByUuid does not exist")
+                .hasColumnStart(13)
+                .hasColumnEnd(13)
+                .hasType("PossiblyNullArgument")
+                .hasMessage("Argument 1 of App\\Mailer::send cannot be null, possibly null value provided")
                 .hasSeverity(Severity.ERROR)
                 .hasCategory(DEFAULT_CATEGORY);
 
         softly.assertThat(report.get(1))
-                .hasFileName("src/Domain/NotificationSender.php")
-                .hasLineStart(33)
-                .hasLineEnd(35)
-                .hasColumnStart(19)
-                .hasColumnEnd(27)
-                .hasType("PossiblyNullArgument")
-                .hasMessage("Argument 1 of App\\Domain\\Mailer::send cannot be null")
-                .hasSeverity(Severity.WARNING_NORMAL);
+                .hasFileName("src/Tokens.php")
+                .hasLineStart(9)
+                .hasLineEnd(9)
+                .hasColumnStart(9)
+                .hasColumnEnd(10)
+                .hasType("UnusedVariable")
+                .hasMessage("$t is never referenced or the value is not used")
+                .hasSeverity(Severity.ERROR);
 
         softly.assertThat(report.get(2))
-                .hasFileName("src/Utils/Tokens.php")
-                .hasLineStart(8)
-                .hasLineEnd(8)
-                .hasColumnStart(9)
-                .hasColumnEnd(23)
-                .hasType("UnusedVariable")
-                .hasMessage("$temporaryToken is never referenced or the value is not used")
-                .hasSeverity(Severity.WARNING_LOW);
+                .hasFileName("src/UserService.php")
+                .hasLineStart(9)
+                .hasLineEnd(9)
+                .hasColumnStart(22)
+                .hasColumnEnd(31)
+                .hasType("UndefinedMethod")
+                .hasMessage("Method App\\UserRepository::findByUuid does not exist")
+                .hasSeverity(Severity.ERROR);
     }
 
     @Override
@@ -123,7 +123,67 @@ class PsalmParserTest extends AbstractParserTest {
                 .hasLineStart(3)
                 .hasLineEnd(3)
                 .hasColumnStart(1)
-                .hasColumnEnd(6);
+                .hasColumnEnd(5);
+    }
+
+    @Test
+    void shouldMapInfoSeverityToLowWarning() {
+        var report = parseStringContent("""
+                [
+                    {
+                        "link": "https://psalm.dev/077",
+                        "severity": "info",
+                        "line_from": 9,
+                        "line_to": 9,
+                        "type": "UnusedVariable",
+                        "message": "$t is never referenced or the value is not used",
+                        "file_name": "src/Tokens.php",
+                        "file_path": "src/Tokens.php",
+                        "snippet": "        $t = bin2hex(random_bytes(8));",
+                        "selected_text": "$t",
+                        "from": 95,
+                        "to": 97,
+                        "snippet_from": 87,
+                        "snippet_to": 125,
+                        "column_from": 9,
+                        "column_to": 11,
+                        "shortcode": 77,
+                        "error_level": -2,
+                        "taint_trace": null,
+                        "other_references": null,
+                        "is_security": false,
+                        "cwe_ids": []
+                    }
+                ]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0)).hasType("UnusedVariable").hasSeverity(Severity.WARNING_LOW);
+    }
+
+    @Test
+    void shouldClampEmptySelectionToStartColumn() {
+        var report = parseStringContent("""
+                [
+                    {
+                        "severity": "error",
+                        "line_from": 5,
+                        "line_to": 5,
+                        "type": "UndefinedConstant",
+                        "message": "Empty selection",
+                        "file_name": "src/Empty.php",
+                        "column_from": 7,
+                        "column_to": 7
+                    }
+                ]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasLineStart(5)
+                .hasLineEnd(5)
+                .hasColumnStart(7)
+                .hasColumnEnd(7);
     }
 
     @Test
@@ -161,7 +221,7 @@ class PsalmParserTest extends AbstractParserTest {
                 .hasLineStart(7)
                 .hasLineEnd(9)
                 .hasColumnStart(3)
-                .hasColumnEnd(11);
+                .hasColumnEnd(10);
     }
 
     @Test
