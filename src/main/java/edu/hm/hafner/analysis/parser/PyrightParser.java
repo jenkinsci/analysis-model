@@ -4,7 +4,6 @@ import edu.hm.hafner.analysis.Issue;
 import edu.hm.hafner.analysis.IssueBuilder;
 import edu.hm.hafner.analysis.Report;
 import edu.hm.hafner.analysis.Severity;
-import edu.umd.cs.findbugs.annotations.CheckForNull;
 import java.io.Serial;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -25,10 +24,6 @@ public class PyrightParser extends JsonIssueParser {
     private static final String MESSAGE = "message";
     private static final String RULE = "rule";
     private static final String RANGE = "range";
-    private static final String START = "start";
-    private static final String END = "end";
-    private static final String LINE = "line";
-    private static final String CHARACTER = "character";
 
     @Override
     protected void parseJsonObject(final Report report, final JSONObject jsonReport, final IssueBuilder issueBuilder) {
@@ -47,25 +42,8 @@ public class PyrightParser extends JsonIssueParser {
                 .setType(diagnostic.optString(RULE, "-"))
                 .setSeverity(Severity.guessFromString(diagnostic.optString(SEVERITY, "warning")));
 
-        applyRange(diagnostic.optJSONObject(RANGE), issueBuilder);
+        applyZeroBasedRange(diagnostic.optJSONObject(RANGE), issueBuilder);
 
         return issueBuilder.buildAndClean();
-    }
-
-    private void applyRange(@CheckForNull final JSONObject range, final IssueBuilder issueBuilder) {
-        if (range == null) {
-            return;
-        }
-
-        var start = range.optJSONObject(START);
-        var end = range.optJSONObject(END);
-
-        // Pyright uses 0-based lines and characters, and the end character is exclusive
-        if (start != null) {
-            issueBuilder.setLineStart(start.optInt(LINE) + 1).setColumnStart(start.optInt(CHARACTER) + 1);
-        }
-        if (end != null) {
-            issueBuilder.setLineEnd(end.optInt(LINE) + 1).setColumnEnd(end.optInt(CHARACTER));
-        }
     }
 }

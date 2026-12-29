@@ -181,6 +181,59 @@ class PyrightParserTest extends AbstractParserTest {
     }
 
     @Test
+    void shouldMarkStartOfEmptyRangeWithinLine() {
+        var report = parseStringContent("""
+                {
+                    "generalDiagnostics": [
+                        {
+                            "file": "src/empty.py",
+                            "severity": "error",
+                            "message": "Expected expression",
+                            "range": {
+                                "start": { "line": 8, "character": 2 },
+                                "end":   { "line": 8, "character": 2 }
+                            }
+                        }
+                    ]
+                }
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasLineStart(9)
+                .hasLineEnd(9)
+                .hasColumnStart(3)
+                .hasColumnEnd(3);
+    }
+
+    @Test
+    void shouldConvertRangeOverSeveralLines() {
+        var report = parseStringContent("""
+                {
+                    "generalDiagnostics": [
+                        {
+                            "file": "src/multi.py",
+                            "severity": "error",
+                            "message": "Argument of type 'str' cannot be assigned to parameter 'x' of type 'int'",
+                            "rule": "reportArgumentType",
+                            "range": {
+                                "start": { "line": 3, "character": 4 },
+                                "end":   { "line": 5, "character": 2 }
+                            }
+                        }
+                    ]
+                }
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasLineStart(4)
+                .hasLineEnd(6)
+                .hasColumnStart(5)
+                .hasColumnEnd(2);
+    }
+
+    @Test
     void shouldHandleEmptyDiagnosticsArray() {
         var report = parseStringContent("""
                 {
