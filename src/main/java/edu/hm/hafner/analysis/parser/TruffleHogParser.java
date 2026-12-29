@@ -97,7 +97,7 @@ public class TruffleHogParser extends JsonIssueParser {
         var unknown = 0;
         for (int i = 0; i < jsonArray.length(); i++) {
             var element = jsonArray.optJSONObject(i);
-            if (element == null || !element.has(FINDINGS) && isUnknown(element)) {
+            if (element == null || (!element.has(FINDINGS) && isUnknown(element))) {
                 unknown++;
             }
         }
