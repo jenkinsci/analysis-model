@@ -46,6 +46,11 @@ public class PsalmParser extends JsonIssueParser {
         }
     }
 
+    @Override
+    protected void parseJsonArray(final Report report, final JSONArray jsonReport, final IssueBuilder issueBuilder) {
+        parseIssues(report, jsonReport, issueBuilder, UNDEFINED);
+    }
+
     private void parseIssues(
             final Report report, final JSONArray issues, final IssueBuilder issueBuilder, final String fileName) {
         if (issues == null) {
