@@ -108,8 +108,9 @@ public class CargoCheckParser extends IssueParser {
 
         var message = object.getJSONObject(MESSAGE);
 
-        var code = message.optJSONObject(MESSAGE_CODE);
-        var category = code == null ? null : code.getString(MESSAGE_CODE_CATEGORY);
+        var category = Optional.ofNullable(message.optJSONObject(MESSAGE_CODE))
+                .map(code -> code.getString(MESSAGE_CODE_CATEGORY))
+                .orElse("");
         var renderedMessage = message.getString(MESSAGE_RENDERED);
         var severity = Severity.guessFromString(message.getString(MESSAGE_LEVEL));
 
