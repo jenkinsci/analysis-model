@@ -67,6 +67,6 @@ public class GrypeParser extends JsonIssueParser {
                 .setDescription(p().with(a().withHref(vulnerability.getString(DATA_SOURCE_TAG))
                                 .withText(vulnerability.getString(DATA_SOURCE_TAG)))
                         .render())
-                .build();
+                .buildAndClean();
     }
 }
