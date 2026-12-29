@@ -39,7 +39,7 @@ jobs:
       - name: Build with Maven
         env:
           BROWSER: chrome-container
-        run: ${{ runner.os == 'Windows' && './mvnw.cmd' || './mvnw' }} -V --color always -ntp clean verify -Pci -Pno-ui-tests '-Djenkins.test.timeout=5000' '-Dgpg.skip'
+        run: ${{ runner.os == 'Windows' && './mvnw.cmd' || './mvnw' }} -V --color always -ntp clean verify -Pno-ui-tests '-Djenkins.test.timeout=5000' '-Dgpg.skip'
       - name: Save Maven repository and wrapper
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.maven-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
