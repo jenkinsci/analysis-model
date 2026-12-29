@@ -5,7 +5,6 @@ import edu.hm.hafner.analysis.IssueBuilder;
 import edu.hm.hafner.analysis.Report;
 import edu.hm.hafner.analysis.Severity;
 import edu.hm.hafner.analysis.util.IntegerParser;
-import edu.umd.cs.findbugs.annotations.CheckForNull;
 import java.io.Serial;
 import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
@@ -33,10 +32,6 @@ public class IntelephenseParser extends JsonIssueParser {
     private static final String FILE = "file";
     private static final String PATH = "path";
     private static final String RANGE = "range";
-    private static final String START = "start";
-    private static final String END = "end";
-    private static final String LINE = "line";
-    private static final String CHARACTER = "character";
     private static final Pattern FILE_URI_PREFIX = Pattern.compile("^file://(?<path>.*)$");
     private static final Pattern WINDOWS_FILE_URI_PATH = Pattern.compile("^/[A-Za-z]:/.*");
 
@@ -107,7 +102,7 @@ public class IntelephenseParser extends JsonIssueParser {
             issueBuilder.setCategory(source);
         }
 
-        applyRange(diagnostic.optJSONObject(RANGE), issueBuilder);
+        applyZeroBasedRange(diagnostic.optJSONObject(RANGE), issueBuilder);
 
         return issueBuilder.buildAndClean();
     }
@@ -142,40 +137,6 @@ public class IntelephenseParser extends JsonIssueParser {
         }
 
         return fileUri;
-    }
-
-    private void applyRange(@CheckForNull final JSONObject range, final IssueBuilder issueBuilder) {
-        if (range == null) {
-            return;
-        }
-
-        applyPosition(range.optJSONObject(START), issueBuilder, true);
-        applyPosition(range.optJSONObject(END), issueBuilder, false);
-    }
-
-    private void applyPosition(
-            @CheckForNull final JSONObject position, final IssueBuilder issueBuilder, final boolean start) {
-        if (position == null) {
-            return;
-        }
-
-        var line = position.optInt(LINE, -1);
-        if (line >= 0) {
-            if (start) {
-                issueBuilder.setLineStart(line + 1);
-            } else {
-                issueBuilder.setLineEnd(line + 1);
-            }
-        }
-
-        var character = position.optInt(CHARACTER, -1);
-        if (character >= 0) {
-            if (start) {
-                issueBuilder.setColumnStart(character + 1);
-            } else {
-                issueBuilder.setColumnEnd(character);
-            }
-        }
     }
 
     private Severity parseSeverity(final Object severityValue) {
