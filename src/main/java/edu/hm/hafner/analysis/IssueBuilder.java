@@ -712,6 +712,9 @@ public class IssueBuilder implements AutoCloseable {
 
         moduleName = null;
         additionalProperties = null;
+
+        reference = null;
+        fingerprint = null;
     }
 
     private static String normalizeFileName(@CheckForNull final String platformFileName) {
