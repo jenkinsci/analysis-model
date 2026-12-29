@@ -1,6 +1,10 @@
 package edu.hm.hafner.analysis.parser;
 
-import static j2html.TagCreator.text;
+import org.apache.commons.lang3.StringUtils;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+import org.json.JSONTokener;
 
 import edu.hm.hafner.analysis.Issue;
 import edu.hm.hafner.analysis.IssueBuilder;
@@ -8,14 +12,12 @@ import edu.hm.hafner.analysis.ParsingException;
 import edu.hm.hafner.analysis.ReaderFactory;
 import edu.hm.hafner.analysis.Report;
 import edu.hm.hafner.analysis.Severity;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.Serial;
-import org.apache.commons.lang3.StringUtils;
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-import org.json.JSONTokener;
+
+import static j2html.TagCreator.text;
 
 /**
  * Parser for TruffleHog secret detection JSON reports. TruffleHog 3 writes one JSON object per line for each secret.
@@ -97,7 +99,7 @@ public class TruffleHogParser extends JsonIssueParser {
         var unknown = 0;
         for (int i = 0; i < jsonArray.length(); i++) {
             var element = jsonArray.optJSONObject(i);
-            if (element == null || !element.has(FINDINGS) && isUnknown(element)) {
+            if (element == null || (!element.has(FINDINGS) && isUnknown(element))) {
                 unknown++;
             }
         }
