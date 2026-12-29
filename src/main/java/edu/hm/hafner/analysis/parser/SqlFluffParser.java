@@ -20,7 +20,13 @@ public class SqlFluffParser extends JsonIssueParser {
     @Serial
     private static final long serialVersionUID = -1234567890123456789L;
 
+    private static final String UNDEFINED = "-";
     private static final String VIOLATIONS = "violations";
+    private static final String FILE_PATH = "filepath";
+    private static final String CODE = "code";
+    private static final String NAME = "name";
+    private static final String START_LINE_NO = "start_line_no";
+    private static final String START_LINE_POS = "start_line_pos";
     private static final String RULE_CODE = "rule_code";
     private static final String RULE_NAME = "rule_name";
     private static final String RULE_DESCRIPTION = "rule_description";
@@ -35,33 +41,43 @@ public class SqlFluffParser extends JsonIssueParser {
     protected void parseJsonObject(final Report report, final JSONObject jsonReport, final IssueBuilder issueBuilder) {
         if (jsonReport.has(VIOLATIONS)) {
             var violations = jsonReport.getJSONArray(VIOLATIONS);
-            parseViolationsArray(report, violations, issueBuilder);
+            parseViolationsArray(report, violations, UNDEFINED, issueBuilder);
         }
     }
 
     @Override
     protected void parseJsonArray(final Report report, final JSONArray jsonReport, final IssueBuilder issueBuilder) {
-        parseViolationsArray(report, jsonReport, issueBuilder);
+        parseViolationsArray(report, jsonReport, UNDEFINED, issueBuilder);
     }
 
-    private void parseViolationsArray(final Report report, final JSONArray array, final IssueBuilder issueBuilder) {
+    private void parseViolationsArray(
+            final Report report, final JSONArray array, final String fileName, final IssueBuilder issueBuilder) {
         for (int i = 0; i < array.length(); i++) {
-            var violation = array.getJSONObject(i);
-            report.add(convertToIssue(violation, issueBuilder));
+            var element = array.getJSONObject(i);
+            if (element.has(VIOLATIONS)) { // SQLFluff groups the violations by file
+                parseViolationsArray(
+                        report,
+                        element.getJSONArray(VIOLATIONS),
+                        element.optString(FILE_PATH, UNDEFINED),
+                        issueBuilder);
+            } else {
+                report.add(convertToIssue(element, fileName, issueBuilder));
+            }
         }
     }
 
-    private Issue convertToIssue(final JSONObject violation, final IssueBuilder issueBuilder) {
+    private Issue convertToIssue(final JSONObject violation, final String fileName, final IssueBuilder issueBuilder) {
+        var ruleName = violation.optString(RULE_NAME, violation.optString(NAME, ""));
         issueBuilder
-                .setType(violation.optString(RULE_CODE, "-"))
+                .setType(violation.optString(RULE_CODE, violation.optString(CODE, UNDEFINED)))
                 .setMessage(StringUtils.firstNonBlank(
-                        violation.optString(DESCRIPTION, ""),
-                        violation.optString(RULE_NAME, ""),
-                        violation.optString(RULE_DESCRIPTION, "")))
-                .setFileName(violation.optString(PATH, "-"));
+                        violation.optString(DESCRIPTION, ""), ruleName, violation.optString(RULE_DESCRIPTION, "")))
+                .setFileName(violation.optString(PATH, fileName));
 
         if (violation.has(LINE_NO)) {
             issueBuilder.setLineStart(violation.optInt(LINE_NO));
+        } else if (violation.has(START_LINE_NO)) {
+            issueBuilder.setLineStart(violation.optInt(START_LINE_NO));
         }
 
         if (violation.has(END_LINE_NO)) {
@@ -70,13 +86,14 @@ public class SqlFluffParser extends JsonIssueParser {
 
         if (violation.has(LINE_POS)) {
             issueBuilder.setColumnStart(violation.optInt(LINE_POS));
+        } else if (violation.has(START_LINE_POS)) {
+            issueBuilder.setColumnStart(violation.optInt(START_LINE_POS));
         }
 
         if (violation.has(END_LINE_POS)) {
             issueBuilder.setColumnEnd(violation.optInt(END_LINE_POS));
         }
 
-        var ruleName = violation.optString(RULE_NAME, "");
         return issueBuilder
                 .setCategory(ruleName)
                 .setSeverity(Severity.WARNING_NORMAL)

@@ -349,4 +349,33 @@ class SqlFluffParserTest extends AbstractParserTest {
                 .hasCategory("AnotherOne")
                 .hasSeverity(Severity.WARNING_NORMAL);
     }
+
+    @Test
+    void shouldReadViolationsGroupedByFile() {
+        var report = parse("sqlfluff-4.6.1.json"); // contains also a file without violations
+
+        assertThat(report).hasSize(8);
+
+        assertThat(report.get(0))
+                .hasFileName("queries/broken.sql")
+                .hasLineStart(3)
+                .hasLineEnd(3)
+                .hasColumnStart(7)
+                .hasColumnEnd(8)
+                .hasType("PRS")
+                .hasCategory("")
+                .hasMessage("Couldn't find closing bracket for opening bracket.")
+                .hasSeverity(Severity.WARNING_NORMAL);
+
+        assertThat(report.get(1))
+                .hasFileName("queries/users.sql")
+                .hasLineStart(1)
+                .hasLineEnd(1)
+                .hasColumnStart(1)
+                .hasColumnEnd(15)
+                .hasType("LT09")
+                .hasCategory("layout.select_targets")
+                .hasMessage("Select targets should be on a new line unless there is only one select target.")
+                .hasSeverity(Severity.WARNING_NORMAL);
+    }
 }
