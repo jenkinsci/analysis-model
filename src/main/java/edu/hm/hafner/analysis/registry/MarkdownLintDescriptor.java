@@ -23,7 +23,7 @@ class MarkdownLintDescriptor extends ParserDescriptor {
 
     @Override
     public String getHelp() {
-        return "Use commandline <code>markdownlint-cli2 --json</code> output.<br/>"
+        return "Use commandline <code>markdownlint --json --output markdownlint.json \"**/*.md\"</code> to generate JSON output.<br/>"
                 + "See <a href='https://github.com/DavidAnson/markdownlint'>markdownlint on GitHub</a> for usage details.";
     }
 

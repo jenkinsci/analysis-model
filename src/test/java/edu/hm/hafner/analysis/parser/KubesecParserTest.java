@@ -169,7 +169,7 @@ class KubesecParserTest extends AbstractParserTest {
         var descriptor = new ParserRegistry().get("kubesec");
 
         assertThat(descriptor.getPattern()).isEqualTo("**/kubesec.json");
-        assertThat(descriptor.getHelp()).contains("kubesec scan -f deployment.yaml -o json > kubesec.json");
+        assertThat(descriptor.getHelp()).contains("kubesec scan deployment.yaml --format json --output kubesec.json");
         assertThat(descriptor.getUrl()).isEqualTo("https://kubesec.io/");
         assertThat(descriptor.hasHelp()).isTrue();
         assertThat(descriptor.hasUrl()).isTrue();

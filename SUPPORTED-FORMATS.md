@@ -470,7 +470,7 @@ If your tool is supported, but some properties are missing (icon, URL, etc.), pl
         </tr>
         <tr alt="help">
             <td colspan="4">
-                :bulb: Use commandline <code>cargo audit --json -o cargo-audit.json</code> to generate JSON output.<br/>See <a href='https://github.com/rustsec/cargo-audit'>cargo-audit on GitHub</a> for usage details.
+                :bulb: Use commandline <code>cargo audit --json &gt; cargo-audit.json</code> to generate JSON output.<br/>See <a href='https://github.com/rustsec/cargo-audit'>cargo-audit on GitHub</a> for usage details.
             </td>
         </tr>
         <tr>
@@ -1321,7 +1321,7 @@ If your tool is supported, but some properties are missing (icon, URL, etc.), pl
         </tr>
         <tr alt="help">
             <td colspan="4">
-                :bulb: Use commandline <code>gitleaks detect --report-format json</code> to generate JSON output.<br/>See <a href='https://github.com/zricethezav/gitleaks'>gitleaks on GitHub</a> for usage details.
+                :bulb: Use commandline <code>gitleaks detect --report-format json --report-path gitleaks.json</code> to generate JSON output.<br/>See <a href='https://github.com/zricethezav/gitleaks'>gitleaks on GitHub</a> for usage details.
             </td>
         </tr>
         <tr>
@@ -1793,7 +1793,7 @@ analyze - iccxxxxcompiler_opts cstat2.c</pre></code>For details check the IAR C-
         </tr>
         <tr alt="help">
             <td colspan="4">
-                :bulb: Use commandline <code>kubesec scan -f deployment.yaml -o json > kubesec.json</code> output.<br/>See <a href='https://kubesec.io/'>Kubesec</a> for usage details.
+                :bulb: Use commandline <code>kubesec scan deployment.yaml --format json --output kubesec.json</code> output.<br/>See <a href='https://kubesec.io/'>Kubesec</a> for usage details.
             </td>
         </tr>
         <tr>
@@ -1851,7 +1851,7 @@ analyze - iccxxxxcompiler_opts cstat2.c</pre></code>For details check the IAR C-
         </tr>
         <tr alt="help">
             <td colspan="4">
-                :bulb: Use commandline <code>markdownlint-cli2 --json</code> output.<br/>See <a href='https://github.com/DavidAnson/markdownlint'>markdownlint on GitHub</a> for usage details.
+                :bulb: Use commandline <code>markdownlint --json --output markdownlint.json "**/*.md"</code> to generate JSON output.<br/>See <a href='https://github.com/DavidAnson/markdownlint'>markdownlint on GitHub</a> for usage details.
             </td>
         </tr>
         <tr>

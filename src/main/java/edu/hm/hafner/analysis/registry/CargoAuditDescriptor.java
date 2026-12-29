@@ -39,7 +39,7 @@ class CargoAuditDescriptor extends ParserDescriptor {
 
     @Override
     public String getHelp() {
-        return "Use commandline <code>cargo audit --json -o cargo-audit.json</code> to generate JSON output.<br/>"
+        return "Use commandline <code>cargo audit --json &gt; cargo-audit.json</code> to generate JSON output.<br/>"
                 + "See <a href='https://github.com/rustsec/cargo-audit'>cargo-audit on GitHub</a> for usage details.";
     }
 }
