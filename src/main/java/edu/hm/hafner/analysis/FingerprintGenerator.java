@@ -49,7 +49,8 @@ public class FingerprintGenerator {
 
     private boolean hasAllowedExtension(final String fileName) {
         try {
-            return !NON_SOURCE_CODE_EXTENSIONS.contains(StringUtils.lowerCase(FilenameUtils.getExtension(fileName)));
+            return !NON_SOURCE_CODE_EXTENSIONS.contains(
+                    StringUtils.lowerCase(FilenameUtils.getExtension(fileName), Locale.ENGLISH));
         } catch (IllegalArgumentException exception) {
             return false; // if the file name is invalid, we assume that it is not a source code file
         }

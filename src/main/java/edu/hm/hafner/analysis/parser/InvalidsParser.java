@@ -6,6 +6,7 @@ import edu.hm.hafner.analysis.LookaheadParser;
 import edu.hm.hafner.analysis.Severity;
 import edu.hm.hafner.util.LookaheadStream;
 import java.io.Serial;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import org.apache.commons.lang3.StringUtils;
@@ -32,7 +33,7 @@ public class InvalidsParser extends LookaheadParser {
     @Override
     protected Optional<Issue> createIssue(
             final Matcher matcher, final LookaheadStream lookahead, final IssueBuilder builder) {
-        var type = WARNING_PREFIX + StringUtils.capitalize(StringUtils.lowerCase(matcher.group(4)));
+        var type = WARNING_PREFIX + StringUtils.capitalize(StringUtils.lowerCase(matcher.group(4), Locale.ENGLISH));
         var category = matcher.group(6);
         Severity priority;
         if (Strings.CS.contains(category, "PLW-07")) {

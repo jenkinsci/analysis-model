@@ -4,8 +4,10 @@ import static edu.hm.hafner.analysis.assertions.Assertions.assertThat;
 
 import edu.hm.hafner.analysis.Report.IssueType;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junitpioneer.jupiter.DefaultLocale;
 
 class ReportFormatterTest {
     private final ReportFormatter formatter = new ReportFormatter();
@@ -74,5 +76,17 @@ class ReportFormatterTest {
             assertThat(formatter.formatSizeOfElements(report)).isEqualTo(itemName);
             assertThat(formatter.formatSeverities(report)).isEqualTo("error: 3, normal: 2, low: 1");
         }
+    }
+
+    @Test
+    @DefaultLocale("tr-TR")
+    void shouldFormatSeveritiesIndependentlyOfDefaultLocale() {
+        var report = new Report();
+
+        try (var builder = new IssueBuilder()) {
+            report.add(builder.setSeverity(Severity.WARNING_HIGH).build());
+        }
+
+        assertThat(formatter.formatSeverities(report)).isEqualTo("high: 1");
     }
 }
