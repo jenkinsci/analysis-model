@@ -6,6 +6,8 @@ import edu.hm.hafner.analysis.Report;
 import edu.hm.hafner.analysis.Severity;
 import edu.hm.hafner.analysis.assertions.SoftAssertions;
 import edu.hm.hafner.analysis.registry.AbstractParserTest;
+import org.junit.jupiter.api.Test;
+import org.junitpioneer.jupiter.DefaultLocale;
 
 /** Tests the class {@link InvalidsParser}. */
 class InvalidsParserTest extends AbstractParserTest {
@@ -52,5 +54,14 @@ class InvalidsParserTest extends AbstractParserTest {
                 .hasFileName("/b77ce675_LoggerDynamicMBean.JAVA CLASS")
                 .hasType(type)
                 .hasPackageName("E");
+    }
+
+    @Test
+    @DefaultLocale("tr-TR")
+    void shouldCreateTypeIndependentlyOfDefaultLocale() {
+        var report = parseDefaultFile();
+
+        assertThat(report).hasSize(3);
+        assertThat(report.get(0)).hasType("Oracle Invalid");
     }
 }

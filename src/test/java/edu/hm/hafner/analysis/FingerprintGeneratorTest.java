@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junitpioneer.jupiter.DefaultLocale;
 
 /**
  * Tests the class {@link FingerprintGenerator}.
@@ -43,6 +44,24 @@ class FingerprintGeneratorTest extends ResourceTest {
         assertThatIssueHasDefaultFingerprint(report);
         assertThat(report.getErrorMessages())
                 .contains("- 'file.txt', provided encoding '%s' seems to be wrong".formatted(CHARSET_AFFECTED_FILE));
+    }
+
+    @Test
+    @DefaultLocale("tr-TR")
+    void shouldSkipNonSourceCodeFilesIndependentlyOfDefaultLocale() throws IOException {
+        var report = createIssues();
+        try (var issueBuilder = new IssueBuilder()) {
+            report.add(issueBuilder.setFileName("archive.ZIP").build());
+        }
+
+        var fileSystem = mock(FileSystem.class);
+        when(fileSystem.readLinesFromFile(anyString(), any()))
+                .thenThrow(new UncheckedIOException(new MalformedInputException(1)));
+
+        new FingerprintGenerator().run(new FullTextFingerprint(3, fileSystem), report, CHARSET_AFFECTED_FILE);
+
+        assertThatIssueHasDefaultFingerprint(report);
+        assertThat(report.getErrorMessages()).isEmpty(); // the file must not be read
     }
 
     @Test

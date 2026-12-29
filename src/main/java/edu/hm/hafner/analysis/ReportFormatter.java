@@ -47,8 +47,8 @@ public class ReportFormatter {
     private Optional<String> reportSeverity(final Report report, final Severity severity) {
         var size = report.getSizeOf(severity);
         if (size > 0) {
-            return Optional.of(
-                    String.format(Locale.ENGLISH, "%s: %d", StringUtils.lowerCase(severity.getName()), size));
+            return Optional.of(String.format(
+                    Locale.ENGLISH, "%s: %d", StringUtils.lowerCase(severity.getName(), Locale.ENGLISH), size));
         }
         return Optional.empty();
     }
