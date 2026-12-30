@@ -187,6 +187,31 @@ class PsalmParserTest extends AbstractParserTest {
     }
 
     @Test
+    void shouldKeepMultiLineEndColumnAtLeastOne() {
+        var report = parseStringContent("""
+                [
+                    {
+                        "severity": "error",
+                        "line_from": 10,
+                        "line_to": 12,
+                        "type": "InvalidReturnStatement",
+                        "message": "Selection ends at a newline",
+                        "file_name": "src/MultiLine.php",
+                        "column_from": 13,
+                        "column_to": 1
+                    }
+                ]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasLineStart(10)
+                .hasLineEnd(12)
+                .hasColumnStart(13)
+                .hasColumnEnd(1);
+    }
+
+    @Test
     void shouldAcceptEmptyTopLevelArray() {
         assertThat(parseStringContent("[]")).isEmpty();
     }

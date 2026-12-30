@@ -85,7 +85,8 @@ public class PsalmParser extends JsonIssueParser {
     /**
      * Converts Psalm's {@code column_to} (1-based, one past the last selected character) into an inclusive end column.
      * A missing {@code column_to} stays 0. On a single line, the end column is at least the start column, so an empty
-     * selection still marks one column.
+     * selection still marks one column. On multiple lines, the end column is at least 1, so a selection that ends right
+     * after a newline still has a valid end column.
      *
      * @param columnTo the {@code column_to} value of the Psalm issue, or 0 if missing
      * @param columnStart the start column of the issue
@@ -100,7 +101,7 @@ public class PsalmParser extends JsonIssueParser {
         if (isSingleLine) {
             return Math.max(columnEnd, columnStart);
         }
-        return columnEnd;
+        return Math.max(columnEnd, 1);
     }
 
     private String resolveFileName(final JSONObject issue, final String fileName) {
