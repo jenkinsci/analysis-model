@@ -101,6 +101,126 @@ class BlackParserTest extends AbstractParserTest {
                 .hasSeverity(Severity.ERROR);
     }
 
+    @Test
+    void shouldParseBlack26Report() {
+        var report = parse("black-26-report.txt");
+
+        assertThat(report).hasSize(3);
+        assertThat(report.get(0))
+                .hasFileName("src/bad.py")
+                .hasLineStart(1)
+                .hasColumnStart(7)
+                .hasMessage("ParseError: bad input")
+                .hasCategory("syntax-error")
+                .hasSeverity(Severity.ERROR);
+        assertThat(report.get(1)).hasFileName("src/fmt.py").hasCategory("formatting");
+        assertThat(report.get(2))
+                .hasFileName("src/my dir/eof.py")
+                .hasLineStart(2)
+                .hasColumnStart(6)
+                .hasMessage("TokenError: Unexpected EOF in multi-line statement")
+                .hasCategory("syntax-error")
+                .hasSeverity(Severity.ERROR);
+    }
+
+    @Test
+    void shouldParseBlack26Point5Report() {
+        var report = parse("black-26.5-report.txt");
+
+        assertThat(report).hasSize(4);
+        assertThatReportHasSeverities(report, 3, 0, 1, 0);
+        assertThat(report.get(0))
+                .hasFileName("src/bad.py")
+                .hasLineStart(1)
+                .hasColumnStart(7)
+                .hasMessage("ParseError: bad input")
+                .hasCategory("syntax-error");
+        assertThat(report.get(1))
+                .hasFileName("src/eof.py")
+                .hasLineStart(1)
+                .hasColumnStart(7)
+                .hasMessage("TokenError: Unexpected EOF in multi-line statement")
+                .hasCategory("syntax-error");
+        assertThat(report.get(2)).hasFileName("src/fmt.py").hasCategory("formatting");
+        assertThat(report.get(3))
+                .hasFileName("src/word.py")
+                .hasLineStart(1)
+                .hasColumnStart(16)
+                .hasMessage("ParseError: bad input")
+                .hasCategory("syntax-error");
+    }
+
+    @Test
+    void shouldParseBlack26Point5ErrorWithTargetVersion() {
+        var report = parseStringContent("""
+                error: cannot format src/bad.py: Cannot parse for target version Python 3.13: 1:7
+                    return if you can
+                          ^
+                ParseError: bad input
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0)).hasFileName("src/bad.py").hasMessage("ParseError: bad input");
+    }
+
+    @Test
+    void shouldKeepFormattingNoticeAfterIncompleteBlack26Point5Error() {
+        var report = parseStringContent("""
+                error: cannot format bad.py: Cannot parse: 1:7
+                would reformat fmt.py
+                """);
+
+        assertThat(report).hasSize(2);
+        assertThat(report.get(0)).hasFileName("bad.py").hasMessage("cannot parse");
+        assertThat(report.get(1)).hasFileName("fmt.py").hasCategory("formatting");
+    }
+
+    @Test
+    void shouldParseErrorsWithTargetVersion() {
+        var report = parseStringContent("""
+                error: cannot format old.py: Cannot parse for target version Python 3.13: 1:7: return if you can
+                error: cannot parse for target version Python 3.13: new.py:1:7
+                    return if you can
+                          ^
+                ParseError: bad input
+                """);
+
+        assertThat(report).hasSize(2);
+        assertThat(report.get(0)).hasFileName("old.py").hasMessage("return if you can");
+        assertThat(report.get(1)).hasFileName("new.py").hasMessage("ParseError: bad input");
+    }
+
+    @Test
+    void shouldKeepFollowingIssuesWhenErrorDetailsAreMissing() {
+        var report = parseStringContent("""
+                error: cannot parse: C:\\dir\\bad.py:1:7
+                error: cannot parse: other.py:2:6
+                would reformat fmt.py
+                """);
+
+        assertThat(report).hasSize(3);
+        assertThat(report.get(0))
+                .hasFileName("C:/dir/bad.py")
+                .hasLineStart(1)
+                .hasColumnStart(7)
+                .hasMessage("cannot parse");
+        assertThat(report.get(1)).hasFileName("other.py").hasMessage("cannot parse");
+        assertThat(report.get(2)).hasFileName("fmt.py");
+    }
+
+    @Test
+    void shouldIgnoreFormattingKeywordsInSourceCode() {
+        var report = parseStringContent("""
+                error: cannot parse: bad.py:1:7
+                    reformatted = 1
+                          ^
+                ParseError: bad input
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0)).hasFileName("bad.py").hasMessage("ParseError: bad input");
+    }
+
     /** Verifies parsing of a "would reformat" line from inline content. */
     @Test
     void shouldParseWouldReformatNotice() {
