@@ -34,7 +34,7 @@ class GitleaksDescriptor extends ParserDescriptor {
 
     @Override
     public String getHelp() {
-        return "Use commandline <code>gitleaks detect --report-format json --report-path gitleaks.json</code> to generate JSON output.<br/>"
+        return "Use commandline <code>gitleaks git --report-format json --report-path gitleaks.json</code> to generate JSON output.<br/>"
                 + "See <a href='https://github.com/zricethezav/gitleaks'>gitleaks on GitHub</a> for usage details.";
     }
 

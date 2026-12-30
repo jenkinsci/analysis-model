@@ -9,6 +9,7 @@ import edu.hm.hafner.analysis.Report;
 import edu.hm.hafner.analysis.Severity;
 import edu.hm.hafner.analysis.assertions.SoftAssertions;
 import edu.hm.hafner.analysis.registry.AbstractParserTest;
+import edu.hm.hafner.analysis.registry.ParserRegistry;
 import java.nio.file.FileSystems;
 import org.junit.jupiter.api.Test;
 
@@ -79,5 +80,18 @@ class MarkdownLintParserTest extends AbstractParserTest {
     @Test
     void brokenInput() {
         assertThatThrownBy(() -> parse("eclipse.txt")).isInstanceOf(ParsingException.class);
+    }
+
+    @Test
+    void shouldProvideDescriptorMetadata() {
+        var descriptor = new ParserRegistry().get("markdownlint");
+
+        assertThat(descriptor.getHelp())
+                .contains(
+                        "markdownlint --json --output markdownlint.json \"**/*.md\"",
+                        "https://github.com/igorshubovych/markdownlint-cli");
+        assertThat(descriptor.getUrl()).isEqualTo("https://github.com/DavidAnson/markdownlint");
+        assertThat(descriptor.hasHelp()).isTrue();
+        assertThat(descriptor.hasUrl()).isTrue();
     }
 }
