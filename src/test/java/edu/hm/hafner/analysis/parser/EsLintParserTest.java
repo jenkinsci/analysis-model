@@ -34,7 +34,7 @@ class EsLintParserTest extends AbstractParserTest {
                 .hasLineStart(1)
                 .hasColumnStart(10)
                 .hasLineEnd(1)
-                .hasColumnEnd(16)
+                .hasColumnEnd(15)
                 .hasMessage("'addOne' is defined but never used.")
                 .hasDescription(
                         "<p>Suggestions:</p> <ul><li><p>Remove unused variable &#x27;addOne&#x27;.</p></li></ul>")
@@ -46,7 +46,7 @@ class EsLintParserTest extends AbstractParserTest {
                 .hasLineStart(2)
                 .hasColumnStart(9)
                 .hasLineEnd(2)
-                .hasColumnEnd(17)
+                .hasColumnEnd(16)
                 .hasMessage("Use the isNaN function to compare with NaN.")
                 .hasDescription(
                         "<p>Suggestions:</p> <ul><li><p>Replace with Number.isNaN.</p> <pre><code>!Number.isNaN(i)</code></pre></li><li><p>Replace with Number.isNaN and cast to a Number.</p> <pre><code>!Number.isNaN(Number(i))</code></pre></li></ul>")
@@ -58,7 +58,7 @@ class EsLintParserTest extends AbstractParserTest {
                 .hasLineStart(5)
                 .hasColumnStart(7)
                 .hasLineEnd(5)
-                .hasColumnEnd(13)
+                .hasColumnEnd(12)
                 .hasMessage("Function 'addOne' expected a return value.")
                 .hasDescription("")
                 .hasSeverity(Severity.ERROR);
@@ -69,7 +69,7 @@ class EsLintParserTest extends AbstractParserTest {
                 .hasLineStart(5)
                 .hasColumnStart(1)
                 .hasLineEnd(5)
-                .hasColumnEnd(7)
+                .hasColumnEnd(6)
                 .hasMessage("Expected indentation of 8 spaces but found 6.")
                 .hasDescription("")
                 .hasSeverity(Severity.WARNING_NORMAL);
@@ -122,5 +122,22 @@ class EsLintParserTest extends AbstractParserTest {
         try (var softAssertions = new SoftAssertions()) {
             assertThatIssuesArePresent(report, softAssertions);
         }
+    }
+
+    @Test
+    void shouldKeepColumnOfEmptyRange() {
+        var report = parseStringContent("""
+                [{"filePath": "empty.js", "messages": [
+                  {"ruleId": "eol-last", "severity": 1, "message": "Newline required at end of file.",
+                   "line": 3, "column": 5, "endLine": 3, "endColumn": 5}
+                ]}]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasLineStart(3)
+                .hasColumnStart(5)
+                .hasLineEnd(3)
+                .hasColumnEnd(5);
     }
 }
