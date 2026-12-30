@@ -559,4 +559,41 @@ class IntelephenseParserTest extends AbstractParserTest {
                 .hasSeverity(Severity.WARNING_NORMAL)
                 .hasCategory("intelephense");
     }
+
+    /**
+     * Verifies the shared {@link JsonIssueParser#applyZeroBasedRange} contract for a valid empty range: start and end
+     * are identical, so the end column is clamped to the start column.
+     */
+    @Test
+    void shouldClampEmptyRangeToStartColumn() {
+        var report = parseStringContent("""
+                {
+                  "file": "src/EmptyRange.php",
+                  "diagnostics": [
+                    {
+                      "message": "Empty range",
+                      "severity": 2,
+                      "code": "P8002",
+                      "source": "intelephense",
+                      "range": {
+                        "start": { "line": 3, "character": 7 },
+                        "end": { "line": 3, "character": 7 }
+                      }
+                    }
+                  ]
+                }
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasFileName("src/EmptyRange.php")
+                .hasLineStart(4)
+                .hasLineEnd(4)
+                .hasColumnStart(8)
+                .hasColumnEnd(8)
+                .hasType("P8002")
+                .hasMessage("Empty range")
+                .hasSeverity(Severity.WARNING_HIGH)
+                .hasCategory("intelephense");
+    }
 }
