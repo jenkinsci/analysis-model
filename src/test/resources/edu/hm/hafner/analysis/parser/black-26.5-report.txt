@@ -1,0 +1,16 @@
+error: cannot format src/bad.py: Cannot parse: 1:7
+    return if you can
+          ^
+ParseError: bad input
+error: cannot format src/eof.py: Cannot parse: 1:7
+    x = (1,
+          ^
+TokenError: Unexpected EOF in multi-line statement
+would reformat src/fmt.py
+error: cannot format src/word.py: Cannot parse: 1:16
+    reformatted = 1 1
+                   ^
+ParseError: bad input
+
+Oh no! 💥 💔 💥
+1 file would be reformatted, 3 files would fail to reformat.

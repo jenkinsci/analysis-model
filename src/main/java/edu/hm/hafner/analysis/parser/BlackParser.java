@@ -24,7 +24,7 @@ public class BlackParser extends LookaheadParser {
     private static final String TARGET_VERSION = "(?: for target version Python [^:]+)?";
     private static final String BLACK_WARNING_PATTERN =
             "(?:error: cannot format (?<file>.+): Cannot parse" + TARGET_VERSION
-                    + ": (?<line>\\d+):(?<col>\\d+): (?<msg>.+)"
+                    + ": (?<line>\\d+):(?<col>\\d+)(?:: (?<msg>.+))?$"
                     + "|error: cannot parse" + TARGET_VERSION + ": (?<path>.+):(?<row>\\d+):(?<column>\\d+)$"
                     + "|(?<action>would reformat|reformatted) (?<rfile>.+))";
 
@@ -55,7 +55,7 @@ public class BlackParser extends LookaheadParser {
             builder.setFileName(matcher.group("file"))
                     .setLineStart(matcher.group("line"))
                     .setColumnStart(matcher.group("col"))
-                    .setMessage(matcher.group("msg"));
+                    .setMessage(matcher.group("msg") == null ? readMessage(lookahead) : matcher.group("msg"));
         } else {
             builder.setFileName(matcher.group("path"))
                     .setLineStart(matcher.group("row"))
