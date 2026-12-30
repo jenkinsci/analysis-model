@@ -34,7 +34,7 @@ class SqlFluffDescriptor extends ParserDescriptor {
 
     @Override
     public String getHelp() {
-        return "Use commandline <code>sqlfluff lint --format json &gt; report.json</code> to generate JSON output.<br/>"
+        return "Use commandline <code>sqlfluff lint --format json &gt; sqlfluff.json</code> to generate JSON output.<br/>"
                 + "See <a href='https://www.sqlfluff.com/'>SQLFluff documentation</a> for usage details.";
     }
 

@@ -91,12 +91,23 @@ public class SqlFluffParser extends JsonIssueParser {
         }
 
         if (violation.has(END_LINE_POS)) {
-            issueBuilder.setColumnEnd(violation.optInt(END_LINE_POS));
+            issueBuilder.setColumnEnd(getColumnEnd(violation));
         }
 
         return issueBuilder
                 .setCategory(ruleName)
                 .setSeverity(Severity.WARNING_NORMAL)
                 .buildAndClean();
+    }
+
+    private int getColumnEnd(final JSONObject violation) {
+        var columnEnd = violation.optInt(END_LINE_POS);
+        if (!violation.has(START_LINE_POS)) {
+            return columnEnd;
+        }
+
+        // the end position in SQLFluff is exclusive, and equal to the start position if the range is empty
+        var isSingleLine = violation.optInt(START_LINE_NO) == violation.optInt(END_LINE_NO);
+        return Math.max(columnEnd - 1, isSingleLine ? violation.optInt(START_LINE_POS) : 1);
     }
 }

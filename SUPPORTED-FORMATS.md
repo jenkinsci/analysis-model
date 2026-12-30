@@ -2679,7 +2679,7 @@ analyze - iccxxxxcompiler_opts cstat2.c</pre></code>For details check the IAR C-
         </tr>
         <tr alt="help">
             <td colspan="4">
-                :bulb: Use commandline <code>sqlfluff lint --format json &gt; report.json</code> to generate JSON output.<br/>See <a href='https://www.sqlfluff.com/'>SQLFluff documentation</a> for usage details.
+                :bulb: Use commandline <code>sqlfluff lint --format json &gt; sqlfluff.json</code> to generate JSON output.<br/>See <a href='https://www.sqlfluff.com/'>SQLFluff documentation</a> for usage details.
             </td>
         </tr>
         <tr>
