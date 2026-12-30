@@ -76,14 +76,17 @@ public class CfnNagParser extends JsonIssueParser {
     }
 
     private void applyLineNumbers(@CheckForNull final JSONArray lineNumbers, final IssueBuilder issueBuilder) {
-        if (lineNumbers == null || lineNumbers.isEmpty()) {
+        if (lineNumbers == null) {
             return;
         }
 
-        var lineStart = lineNumbers.optInt(0, 0);
-        var lineEnd = lineNumbers.optInt(lineNumbers.length() - 1, lineStart);
-
-        issueBuilder.setLineStart(lineStart).setLineEnd(lineEnd);
+        // cfn_nag reports one line number for each affected resource, these lines do not form a range
+        for (int i = 0; i < lineNumbers.length(); i++) {
+            var line = lineNumbers.optInt(i);
+            if (line > 0) {
+                issueBuilder.addLocation(line, line);
+            }
+        }
     }
 
     private void applyLogicalResourceIds(
