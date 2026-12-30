@@ -631,7 +631,8 @@ public class IssueBuilder implements AutoCloseable {
 
     /**
      * Creates a new {@link Issue} based on the specified properties. After building the issue, this
-     * {@link IssueBuilder} will be reset to its defaults.
+     * {@link IssueBuilder} will be reset to its defaults. Only the origin, the origin name, the path name, and the
+     * directory are kept, so they also apply to subsequent issues.
      *
      * @return the created issue
      */
@@ -680,7 +681,8 @@ public class IssueBuilder implements AutoCloseable {
 
     /**
      * Creates a new {@link Issue} based on the specified properties. The returned issue is wrapped in an
-     * {@link Optional}. After building the issue, this {@link IssueBuilder} will be reset to its defaults.
+     * {@link Optional}. After building the issue, this {@link IssueBuilder} will be reset in the same way as in
+     * {@link #buildAndClean()}.
      *
      * @return the created issue
      * @see #buildAndClean()
