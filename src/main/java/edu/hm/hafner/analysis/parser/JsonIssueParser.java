@@ -135,22 +135,47 @@ public abstract class JsonIssueParser extends IssueParser {
 
         var start = optPosition(range, RANGE_START);
         var end = optPosition(range, RANGE_END);
+
+        int startLine = -1;
+        int startChar = -1;
         if (start != null) {
-            issueBuilder.setLineStart(start.optInt(RANGE_LINE) + 1).setColumnStart(start.optInt(RANGE_CHARACTER) + 1);
+            startLine = start.optInt(RANGE_LINE);
+            issueBuilder.setLineStart(startLine + 1);
+            if (hasInt(start, RANGE_CHARACTER)) {
+                startChar = start.optInt(RANGE_CHARACTER);
+                issueBuilder.setColumnStart(startChar + 1);
+            }
         }
         if (end != null) {
-            int columnEnd = end.optInt(RANGE_CHARACTER);
-            if (start != null && start.optInt(RANGE_LINE) == end.optInt(RANGE_LINE)) {
-                columnEnd = Math.max(columnEnd, start.optInt(RANGE_CHARACTER) + 1);
+            int endLine = end.optInt(RANGE_LINE);
+            boolean hasEndChar = hasInt(end, RANGE_CHARACTER);
+            int endChar = hasEndChar ? end.optInt(RANGE_CHARACTER) : -1;
+
+            if (start != null && endLine > startLine && endChar == 0) {
+                issueBuilder.setLineEnd(endLine);
+                return;
             }
-            issueBuilder.setLineEnd(end.optInt(RANGE_LINE) + 1).setColumnEnd(columnEnd);
+
+            issueBuilder.setLineEnd(endLine + 1);
+            if (hasEndChar) {
+                int columnEnd = endChar;
+                if (start != null && startLine == endLine && startChar >= 0) {
+                    columnEnd = Math.max(columnEnd, startChar + 1);
+                }
+                issueBuilder.setColumnEnd(columnEnd);
+            }
         }
+    }
+
+    private static boolean hasInt(final JSONObject object, final String key) {
+        return object.has(key) && !object.isNull(key);
     }
 
     @CheckForNull
     private static JSONObject optPosition(final JSONObject range, final String key) {
         var position = range.optJSONObject(key);
-        if (position == null || !position.has(RANGE_LINE)) {
+        Object line = position == null ? null : position.opt(RANGE_LINE);
+        if (!(line instanceof Number number) || number.intValue() < 0) {
             return null;
         }
         return position;
