@@ -349,4 +349,57 @@ class SqlFluffParserTest extends AbstractParserTest {
                 .hasCategory("AnotherOne")
                 .hasSeverity(Severity.WARNING_NORMAL);
     }
+
+    @Test
+    void shouldParseGroupedSqlFluffJsonV4() throws Exception {
+        var json = """
+                [
+                  {
+                    "filepath": "queries/clean.sql",
+                    "violations": []
+                  },
+                  {
+                    "filepath": "queries/users.sql",
+                    "violations": [
+                      {
+                        "start_line_no": 1,
+                        "start_line_pos": 16,
+                        "end_line_no": 1,
+                        "end_line_pos": 20,
+                        "code": "CP01",
+                        "name": "capitalisation.keywords",
+                        "description": "Keywords must be consistently upper case."
+                      },
+                      {
+                        "start_line_no": 4,
+                        "start_line_pos": 2,
+                        "code": "LT01",
+                        "description": "Expected single whitespace."
+                      }
+                    ]
+                  }
+                ]
+                """;
+        var tempFile = java.nio.file.Files.createTempFile("sqlfluff-v4-", ".json");
+        try {
+            java.nio.file.Files.writeString(tempFile, json, java.nio.charset.StandardCharsets.UTF_8);
+            var report = new SqlFluffParser().parse(new FileReaderFactory(tempFile));
+
+            assertThat(report).hasSize(2);
+            assertThat(report.get(0))
+                    .hasFileName("queries/users.sql")
+                    .hasLineStart(1)
+                    .hasColumnStart(16)
+                    .hasType("CP01")
+                    .hasMessage("Keywords must be consistently upper case.");
+            assertThat(report.get(1))
+                    .hasFileName("queries/users.sql")
+                    .hasLineStart(4)
+                    .hasColumnStart(2)
+                    .hasType("LT01")
+                    .hasMessage("Expected single whitespace.");
+        } finally {
+            java.nio.file.Files.deleteIfExists(tempFile);
+        }
+    }
 }

@@ -30,6 +30,11 @@ public class SqlFluffParser extends JsonIssueParser {
     private static final String END_LINE_NO = "end_line_no";
     private static final String LINE_POS = "line_pos";
     private static final String END_LINE_POS = "end_line_pos";
+    private static final String FILEPATH = "filepath";
+    private static final String CODE = "code";
+    private static final String NAME = "name";
+    private static final String START_LINE_NO = "start_line_no";
+    private static final String START_LINE_POS = "start_line_pos";
 
     @Override
     protected void parseJsonObject(final Report report, final JSONObject jsonReport, final IssueBuilder issueBuilder) {
@@ -46,21 +51,34 @@ public class SqlFluffParser extends JsonIssueParser {
 
     private void parseViolationsArray(final Report report, final JSONArray array, final IssueBuilder issueBuilder) {
         for (int i = 0; i < array.length(); i++) {
-            var violation = array.getJSONObject(i);
-            report.add(convertToIssue(violation, issueBuilder));
+            var entry = array.getJSONObject(i);
+            if (entry.has(VIOLATIONS) && entry.opt(VIOLATIONS) instanceof JSONArray nested) {
+                var fileName = entry.optString(FILEPATH, entry.optString(PATH, "-"));
+                for (int j = 0; j < nested.length(); j++) {
+                    report.add(convertToIssue(nested.getJSONObject(j), issueBuilder, fileName));
+                }
+            } else {
+                report.add(convertToIssue(entry, issueBuilder, entry.optString(PATH, "-")));
+            }
         }
     }
 
-    private Issue convertToIssue(final JSONObject violation, final IssueBuilder issueBuilder) {
-        issueBuilder
-                .setType(violation.optString(RULE_CODE, "-"))
-                .setMessage(StringUtils.firstNonBlank(
-                        violation.optString(DESCRIPTION, ""),
-                        violation.optString(RULE_NAME, ""),
-                        violation.optString(RULE_DESCRIPTION, "")))
-                .setFileName(violation.optString(PATH, "-"));
+    private Issue convertToIssue(
+            final JSONObject violation, final IssueBuilder issueBuilder, final String defaultFileName) {
+        var type = StringUtils.firstNonBlank(violation.optString(CODE, ""), violation.optString(RULE_CODE, ""), "-");
+        var ruleName = StringUtils.firstNonBlank(violation.optString(NAME, ""), violation.optString(RULE_NAME, ""));
+        var fileName = StringUtils.firstNonBlank(
+                violation.optString(FILEPATH, ""), violation.optString(PATH, ""), defaultFileName);
 
-        if (violation.has(LINE_NO)) {
+        issueBuilder
+                .setType(type)
+                .setMessage(StringUtils.firstNonBlank(
+                        violation.optString(DESCRIPTION, ""), ruleName, violation.optString(RULE_DESCRIPTION, "")))
+                .setFileName(fileName);
+
+        if (violation.has(START_LINE_NO)) {
+            issueBuilder.setLineStart(violation.optInt(START_LINE_NO));
+        } else if (violation.has(LINE_NO)) {
             issueBuilder.setLineStart(violation.optInt(LINE_NO));
         }
 
@@ -68,7 +86,9 @@ public class SqlFluffParser extends JsonIssueParser {
             issueBuilder.setLineEnd(violation.optInt(END_LINE_NO));
         }
 
-        if (violation.has(LINE_POS)) {
+        if (violation.has(START_LINE_POS)) {
+            issueBuilder.setColumnStart(violation.optInt(START_LINE_POS));
+        } else if (violation.has(LINE_POS)) {
             issueBuilder.setColumnStart(violation.optInt(LINE_POS));
         }
 
@@ -76,7 +96,6 @@ public class SqlFluffParser extends JsonIssueParser {
             issueBuilder.setColumnEnd(violation.optInt(END_LINE_POS));
         }
 
-        var ruleName = violation.optString(RULE_NAME, "");
         return issueBuilder
                 .setCategory(ruleName)
                 .setSeverity(Severity.WARNING_NORMAL)
