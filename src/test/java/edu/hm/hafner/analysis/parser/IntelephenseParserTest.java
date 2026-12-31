@@ -332,8 +332,12 @@ class IntelephenseParserTest extends AbstractParserTest {
         assertThat(report).isEmpty();
     }
 
+    /**
+     * Verifies the shared {@link JsonIssueParser#applyZeroBasedRange} contract for partial positions: a position
+     * without a line is ignored, and a missing character defaults to 0 (column 1).
+     */
     @Test
-    void shouldHandlePartialPositions() {
+    void shouldIgnoreEndPositionWithoutLine() {
         var report = parseStringContent("""
                 {
                   "file": "src/Partial.php",
@@ -357,8 +361,8 @@ class IntelephenseParserTest extends AbstractParserTest {
                 .hasFileName("src/Partial.php")
                 .hasLineStart(4)
                 .hasLineEnd(4)
-                .hasColumnStart(7)
-                .hasColumnEnd(7)
+                .hasColumnStart(1)
+                .hasColumnEnd(1)
                 .hasType("P6001")
                 .hasMessage("Partial positions")
                 .hasSeverity(Severity.WARNING_HIGH)
@@ -520,8 +524,12 @@ class IntelephenseParserTest extends AbstractParserTest {
                 .hasMessage("-");
     }
 
+    /**
+     * Verifies the shared {@link JsonIssueParser#applyZeroBasedRange} contract: a range whose only position has no line
+     * is ignored, so the issue has no line or column information.
+     */
     @Test
-    void shouldCoverEndCharacterOnly() {
+    void shouldIgnoreRangeWithoutAnyLine() {
         var report = parseStringContent("""
                 {
                   "file": "src/EndOnly.php",
@@ -544,11 +552,48 @@ class IntelephenseParserTest extends AbstractParserTest {
                 .hasFileName("src/EndOnly.php")
                 .hasLineStart(0)
                 .hasLineEnd(0)
-                .hasColumnStart(4)
-                .hasColumnEnd(4)
+                .hasColumnStart(0)
+                .hasColumnEnd(0)
                 .hasType("P8001")
                 .hasMessage("End char only")
                 .hasSeverity(Severity.WARNING_NORMAL)
+                .hasCategory("intelephense");
+    }
+
+    /**
+     * Verifies the shared {@link JsonIssueParser#applyZeroBasedRange} contract for a valid empty range: start and end
+     * are identical, so the end column is clamped to the start column.
+     */
+    @Test
+    void shouldClampEmptyRangeToStartColumn() {
+        var report = parseStringContent("""
+                {
+                  "file": "src/EmptyRange.php",
+                  "diagnostics": [
+                    {
+                      "message": "Empty range",
+                      "severity": 2,
+                      "code": "P8002",
+                      "source": "intelephense",
+                      "range": {
+                        "start": { "line": 3, "character": 7 },
+                        "end": { "line": 3, "character": 7 }
+                      }
+                    }
+                  ]
+                }
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasFileName("src/EmptyRange.php")
+                .hasLineStart(4)
+                .hasLineEnd(4)
+                .hasColumnStart(8)
+                .hasColumnEnd(8)
+                .hasType("P8002")
+                .hasMessage("Empty range")
+                .hasSeverity(Severity.WARNING_HIGH)
                 .hasCategory("intelephense");
     }
 }
