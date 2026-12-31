@@ -68,6 +68,7 @@ public class PsalmParser extends JsonIssueParser {
     private Issue convertToIssue(final JSONObject jsonIssue, final IssueBuilder issueBuilder, final String fileName) {
         var lineStart = jsonIssue.optInt(LINE_FROM, 0);
         var lineEnd = jsonIssue.optInt(LINE_TO, lineStart);
+        var columnStart = jsonIssue.optInt(COLUMN_FROM, 0);
 
         return issueBuilder
                 .setType(jsonIssue.optString(TYPE, UNDEFINED))
@@ -76,9 +77,31 @@ public class PsalmParser extends JsonIssueParser {
                 .setFileName(resolveFileName(jsonIssue, fileName))
                 .setLineStart(lineStart)
                 .setLineEnd(lineEnd)
-                .setColumnStart(jsonIssue.optInt(COLUMN_FROM, 0))
-                .setColumnEnd(jsonIssue.optInt(COLUMN_TO, 0))
+                .setColumnStart(columnStart)
+                .setColumnEnd(toInclusiveColumnEnd(jsonIssue.optInt(COLUMN_TO, 0), columnStart, lineStart == lineEnd))
                 .buildAndClean();
+    }
+
+    /**
+     * Converts Psalm's {@code column_to} (1-based, one past the last selected character) into an inclusive end column.
+     * A missing {@code column_to} stays 0. On a single line, the end column is at least the start column, so an empty
+     * selection still marks one column. On multiple lines, the end column is at least 1, so a selection that ends right
+     * after a newline still has a valid end column.
+     *
+     * @param columnTo the {@code column_to} value of the Psalm issue, or 0 if missing
+     * @param columnStart the start column of the issue
+     * @param isSingleLine determines whether the issue starts and ends on the same line
+     * @return the inclusive end column
+     */
+    private int toInclusiveColumnEnd(final int columnTo, final int columnStart, final boolean isSingleLine) {
+        if (columnTo <= 0) {
+            return 0;
+        }
+        var columnEnd = columnTo - 1;
+        if (isSingleLine) {
+            return Math.max(columnEnd, columnStart);
+        }
+        return Math.max(columnEnd, 1);
     }
 
     private String resolveFileName(final JSONObject issue, final String fileName) {
