@@ -28,7 +28,7 @@ class KubesecDescriptor extends ParserDescriptor {
 
     @Override
     public String getHelp() {
-        return "Use commandline <code>kubesec scan -f deployment.yaml -o json > kubesec.json</code> output.<br/>"
+        return "Use commandline <code>kubesec scan deployment.yaml --format json --output kubesec.json</code> to generate JSON output.<br/>"
                 + "See <a href='https://kubesec.io/'>Kubesec</a> for usage details.";
     }
 

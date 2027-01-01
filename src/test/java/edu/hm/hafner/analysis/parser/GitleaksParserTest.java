@@ -109,7 +109,7 @@ class GitleaksParserTest extends AbstractParserTest {
         var descriptor = new ParserRegistry().get("gitleaks");
 
         assertThat(descriptor.getPattern()).isEqualTo("**/gitleaks.json");
-        assertThat(descriptor.getHelp()).contains("gitleaks detect --report-format json");
+        assertThat(descriptor.getHelp()).contains("gitleaks git --report-format json --report-path gitleaks.json");
         assertThat(descriptor.getUrl()).isEqualTo("https://github.com/zricethezav/gitleaks");
         assertThat(descriptor.hasHelp()).isTrue();
         assertThat(descriptor.hasUrl()).isTrue();

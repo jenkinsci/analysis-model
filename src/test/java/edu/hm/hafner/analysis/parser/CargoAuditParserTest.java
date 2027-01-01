@@ -9,6 +9,7 @@ import edu.hm.hafner.analysis.Report;
 import edu.hm.hafner.analysis.Severity;
 import edu.hm.hafner.analysis.assertions.SoftAssertions;
 import edu.hm.hafner.analysis.registry.AbstractParserTest;
+import edu.hm.hafner.analysis.registry.ParserRegistry;
 import java.nio.file.FileSystems;
 import org.junit.jupiter.api.Test;
 
@@ -634,5 +635,16 @@ class CargoAuditParserTest extends AbstractParserTest {
                 .doesNotContain("CVSS:")
                 .doesNotContain("Reference:")
                 .doesNotContain("null");
+    }
+
+    @Test
+    void shouldProvideDescriptorMetadata() {
+        var descriptor = new ParserRegistry().get("cargo-audit");
+
+        assertThat(descriptor.getPattern()).isEqualTo("**/cargo-audit.json");
+        assertThat(descriptor.getHelp()).contains("cargo audit --json &gt; cargo-audit.json");
+        assertThat(descriptor.getUrl()).isEqualTo("https://github.com/rustsec/cargo-audit");
+        assertThat(descriptor.hasHelp()).isTrue();
+        assertThat(descriptor.hasUrl()).isTrue();
     }
 }
