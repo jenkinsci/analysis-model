@@ -19,8 +19,6 @@ public class PsalmParser extends JsonIssueParser {
     @Serial
     private static final long serialVersionUID = 8130060123329964716L;
 
-    private static final String ISSUES = "issues";
-    private static final String FILES = "files";
     private static final String FILE_NAME = "file_name";
     private static final String TYPE = "type";
     private static final String MESSAGE = "message";
@@ -32,40 +30,16 @@ public class PsalmParser extends JsonIssueParser {
     private static final String UNDEFINED = "-";
 
     @Override
-    protected void parseJsonObject(final Report report, final JSONObject jsonReport, final IssueBuilder issueBuilder) {
-        parseIssues(report, jsonReport.optJSONArray(ISSUES), issueBuilder, UNDEFINED);
-
-        var files = jsonReport.optJSONObject(FILES);
-        if (files != null) {
-            for (String fileName : files.keySet()) {
-                var file = files.optJSONObject(fileName);
-                if (file != null) {
-                    parseIssues(report, file.optJSONArray(ISSUES), issueBuilder, fileName);
-                }
-            }
-        }
-    }
-
-    @Override
     protected void parseJsonArray(final Report report, final JSONArray jsonReport, final IssueBuilder issueBuilder) {
-        parseIssues(report, jsonReport, issueBuilder, UNDEFINED);
-    }
-
-    private void parseIssues(
-            final Report report, final JSONArray issues, final IssueBuilder issueBuilder, final String fileName) {
-        if (issues == null) {
-            return;
-        }
-
-        for (int i = 0; i < issues.length(); i++) {
-            var issue = issues.optJSONObject(i);
+        for (int i = 0; i < jsonReport.length(); i++) {
+            var issue = jsonReport.optJSONObject(i);
             if (issue != null) {
-                report.add(convertToIssue(issue, issueBuilder, fileName));
+                report.add(convertToIssue(issue, issueBuilder));
             }
         }
     }
 
-    private Issue convertToIssue(final JSONObject jsonIssue, final IssueBuilder issueBuilder, final String fileName) {
+    private Issue convertToIssue(final JSONObject jsonIssue, final IssueBuilder issueBuilder) {
         var lineStart = jsonIssue.optInt(LINE_FROM, 0);
         var lineEnd = jsonIssue.optInt(LINE_TO, lineStart);
         var columnStart = jsonIssue.optInt(COLUMN_FROM, 0);
@@ -74,7 +48,7 @@ public class PsalmParser extends JsonIssueParser {
                 .setType(jsonIssue.optString(TYPE, UNDEFINED))
                 .setMessage(jsonIssue.optString(MESSAGE, UNDEFINED))
                 .guessSeverity(jsonIssue.optString(SEVERITY, "warning"))
-                .setFileName(resolveFileName(jsonIssue, fileName))
+                .setFileName(resolveFileName(jsonIssue))
                 .setLineStart(lineStart)
                 .setLineEnd(lineEnd)
                 .setColumnStart(columnStart)
@@ -104,8 +78,7 @@ public class PsalmParser extends JsonIssueParser {
         return Math.max(columnEnd, 1);
     }
 
-    private String resolveFileName(final JSONObject issue, final String fileName) {
-        var primary = issue.optString(FILE_NAME);
-        return StringUtils.defaultIfBlank(primary, fileName);
+    private String resolveFileName(final JSONObject issue) {
+        return StringUtils.defaultIfBlank(issue.optString(FILE_NAME), UNDEFINED);
     }
 }
