@@ -1,0 +1,101 @@
+[
+  {
+    "filepath": "queries\\missing_newline.sql",
+    "violations": [
+      {
+        "start_line_no": 2,
+        "start_line_pos": 7,
+        "code": "LT12",
+        "description": "Files must end with a single trailing newline.",
+        "name": "layout.end_of_file",
+        "warning": false,
+        "fixes": [
+          {
+            "type": "create_after",
+            "edit": "\n",
+            "start_line_no": 2,
+            "start_line_pos": 7,
+            "start_file_pos": 15,
+            "end_line_no": 2,
+            "end_line_pos": 7,
+            "end_file_pos": 15
+          }
+        ],
+        "start_file_pos": 15,
+        "end_line_no": 2,
+        "end_line_pos": 7,
+        "end_file_pos": 15
+      }
+    ],
+    "statistics": {
+      "source_chars": 15,
+      "templated_chars": 15,
+      "segments": 23,
+      "raw_segments": 12
+    }
+  },
+  {
+    "filepath": "queries\\newlines.sql",
+    "violations": [
+      {
+        "start_line_no": 4,
+        "start_line_pos": 1,
+        "code": "LT12",
+        "description": "Files must end with a single trailing newline.",
+        "name": "layout.end_of_file",
+        "warning": false,
+        "fixes": [
+          {
+            "type": "delete",
+            "edit": "",
+            "start_line_no": 3,
+            "start_line_pos": 1,
+            "start_file_pos": 16,
+            "end_line_no": 4,
+            "end_line_pos": 1,
+            "end_file_pos": 17
+          },
+          {
+            "type": "delete",
+            "edit": "",
+            "start_line_no": 2,
+            "start_line_pos": 7,
+            "start_file_pos": 15,
+            "end_line_no": 3,
+            "end_line_pos": 1,
+            "end_file_pos": 16
+          }
+        ],
+        "start_file_pos": 17,
+        "end_line_no": 5,
+        "end_line_pos": 1,
+        "end_file_pos": 18
+      }
+    ],
+    "statistics": {
+      "source_chars": 18,
+      "templated_chars": 18,
+      "segments": 26,
+      "raw_segments": 15
+    }
+  },
+  {
+    "filepath": "queries\\template.sql",
+    "violations": [
+      {
+        "start_line_no": 1,
+        "start_line_pos": 0,
+        "code": "TMP",
+        "description": "Failed to parse Jinja syntax. Correct the syntax or select an alternative templater. Error: expected token 'end of print statement', got 'users'",
+        "name": "",
+        "warning": false
+      }
+    ],
+    "statistics": {
+      "source_chars": 0,
+      "templated_chars": 0,
+      "segments": 0,
+      "raw_segments": 0
+    }
+  }
+]

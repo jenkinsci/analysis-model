@@ -133,7 +133,7 @@ class SqlFluffParserTest extends AbstractParserTest {
         var descriptor = new ParserRegistry().get("sqlfluff");
 
         assertThat(descriptor.getPattern()).isEqualTo("**/sqlfluff.json");
-        assertThat(descriptor.getHelp()).contains("sqlfluff lint --format json");
+        assertThat(descriptor.getHelp()).contains("sqlfluff lint --format json &gt; sqlfluff.json");
         assertThat(descriptor.getUrl()).isEqualTo("https://www.sqlfluff.com/");
         assertThat(descriptor.hasHelp()).isTrue();
         assertThat(descriptor.hasUrl()).isTrue();
@@ -348,5 +348,83 @@ class SqlFluffParserTest extends AbstractParserTest {
                 .hasLineStart(5)
                 .hasCategory("AnotherOne")
                 .hasSeverity(Severity.WARNING_NORMAL);
+    }
+
+    @Test
+    void shouldReadViolationsGroupedByFile() {
+        var report = parse("sqlfluff-4.6.1.json"); // contains also a file without violations
+
+        assertThat(report).hasSize(8);
+
+        assertThat(report.get(0))
+                .hasFileName("queries/broken.sql")
+                .hasLineStart(3)
+                .hasLineEnd(3)
+                .hasColumnStart(7)
+                .hasColumnEnd(7)
+                .hasType("PRS")
+                .hasCategory("")
+                .hasMessage("Couldn't find closing bracket for opening bracket.")
+                .hasSeverity(Severity.WARNING_NORMAL);
+
+        assertThat(report.get(1))
+                .hasFileName("queries/users.sql")
+                .hasLineStart(1)
+                .hasLineEnd(1)
+                .hasColumnStart(1)
+                .hasColumnEnd(14)
+                .hasType("LT09")
+                .hasCategory("layout.select_targets")
+                .hasMessage("Select targets should be on a new line unless there is only one select target.")
+                .hasSeverity(Severity.WARNING_NORMAL);
+    }
+
+    @Test
+    void shouldReadViolationsOfVersion2() {
+        var report = parse("sqlfluff-2.3.5.json");
+
+        assertThat(report).hasSize(4);
+
+        assertThat(report.get(2))
+                .hasFileName("queries/users.sql")
+                .hasLineStart(1)
+                .hasLineEnd(1)
+                .hasColumnStart(9)
+                .hasColumnEnd(9)
+                .hasType("LT01")
+                .hasCategory("layout.spacing")
+                .hasMessage("Expected only single space before 'from' keyword. Found '  '.")
+                .hasSeverity(Severity.WARNING_NORMAL);
+    }
+
+    @Test
+    void shouldConvertExclusiveEndPosition() {
+        var report = parse("sqlfluff-end-positions.json");
+
+        assertThat(report).hasSize(3);
+
+        assertThat(report.get(0)) // empty range: end is equal to start
+                .hasFileName("queries/missing_newline.sql")
+                .hasLineStart(2)
+                .hasLineEnd(2)
+                .hasColumnStart(7)
+                .hasColumnEnd(7)
+                .hasType("LT12");
+
+        assertThat(report.get(1)) // ends before the first column of the next line
+                .hasFileName("queries/newlines.sql")
+                .hasLineStart(4)
+                .hasLineEnd(5)
+                .hasColumnStart(1)
+                .hasColumnEnd(1)
+                .hasType("LT12");
+
+        assertThat(report.get(2)) // no end position
+                .hasFileName("queries/template.sql")
+                .hasLineStart(1)
+                .hasLineEnd(1)
+                .hasColumnStart(0)
+                .hasColumnEnd(0)
+                .hasType("TMP");
     }
 }

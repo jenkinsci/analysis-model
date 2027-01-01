@@ -1,0 +1,40 @@
+[
+  {
+    "filepath": "queries\\template.sql",
+    "violations": [
+      {
+        "line_no": 1,
+        "line_pos": 0,
+        "code": "TMP",
+        "description": "Failed to parse Jinja syntax. Correct the syntax or select an alternative templater.",
+        "name": ""
+      },
+      {
+        "line_no": 1,
+        "line_pos": 9,
+        "code": "PRS",
+        "description": "Couldn't find closing bracket for opening bracket.",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "filepath": "queries\\users.sql",
+    "violations": [
+      {
+        "line_no": 1,
+        "line_pos": 9,
+        "code": "LT01",
+        "description": "Expected only single space before 'from' keyword. Found '  '.",
+        "name": "layout.spacing"
+      },
+      {
+        "line_no": 1,
+        "line_pos": 11,
+        "code": "CP01",
+        "description": "Keywords must be consistently upper case.",
+        "name": "capitalisation.keywords"
+      }
+    ]
+  }
+]
