@@ -217,48 +217,13 @@ class PsalmParserTest extends AbstractParserTest {
     }
 
     @Test
-    void shouldHandleIssuesNestedByFiles() {
-        var report = parseStringContent("""
-                {
-                    "files": {
-                        "src/Fallback.php": {
-                            "issues": [
-                                {
-                                    "severity": "warning",
-                                    "line_from": 7,
-                                    "line_to": 9,
-                                    "column_from": 3,
-                                    "column_to": 11,
-                                    "type": "MixedAssignment",
-                                    "message": "Cannot infer assignment type"
-                                }
-                            ]
-                        }
-                    }
-                }
-                """);
-
-        assertThat(report).hasSize(1);
-        assertThat(report.get(0))
-                .hasFileName("src/Fallback.php")
-                .hasType("MixedAssignment")
-                .hasSeverity(Severity.WARNING_NORMAL)
-                .hasLineStart(7)
-                .hasLineEnd(9)
-                .hasColumnStart(3)
-                .hasColumnEnd(10);
-    }
-
-    @Test
     void shouldHandleMissingFields() {
         var report = parseStringContent("""
-                {
-                    "issues": [
-                        {
-                            "severity": "warning"
-                        }
-                    ]
-                }
+                [
+                    {
+                        "severity": "warning"
+                    }
+                ]
                 """);
 
         assertThat(report).hasSize(1);
@@ -277,18 +242,16 @@ class PsalmParserTest extends AbstractParserTest {
     @Test
     void shouldSkipNonObjectEntries() {
         var report = parseStringContent("""
-                {
-                    "issues": [
-                        1,
-                        "invalid",
-                        {
-                            "severity": "error",
-                            "type": "InvalidScalarArgument",
-                            "message": "Expected int but got string",
-                            "file_name": "src/Parser.php"
-                        }
-                    ]
-                }
+                [
+                    1,
+                    "invalid",
+                    {
+                        "severity": "error",
+                        "type": "InvalidScalarArgument",
+                        "message": "Expected int but got string",
+                        "file_name": "src/Parser.php"
+                    }
+                ]
                 """);
 
         assertThat(report).hasSize(1);
@@ -297,37 +260,6 @@ class PsalmParserTest extends AbstractParserTest {
                 .hasMessage("Expected int but got string")
                 .hasFileName("src/Parser.php")
                 .hasSeverity(Severity.ERROR);
-    }
-
-    @Test
-    void shouldSkipNonObjectFileEntries() {
-        var report = parseStringContent("""
-                {
-                    "files": {
-                        "src/ignored.php": "invalid-entry",
-                        "src/Valid.php": {
-                            "issues": [
-                                {
-                                    "severity": "warning",
-                                    "type": "PossiblyFalseReference",
-                                    "message": "Value can be false",
-                                    "line_from": 4,
-                                    "column_from": 8
-                                }
-                            ]
-                        }
-                    }
-                }
-                """);
-
-        assertThat(report).hasSize(1);
-        assertThat(report.get(0))
-                .hasFileName("src/Valid.php")
-                .hasType("PossiblyFalseReference")
-                .hasMessage("Value can be false")
-                .hasSeverity(Severity.WARNING_NORMAL)
-                .hasLineStart(4)
-                .hasColumnStart(8);
     }
 
     @Test
