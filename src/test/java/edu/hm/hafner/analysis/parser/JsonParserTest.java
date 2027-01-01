@@ -48,7 +48,8 @@ class JsonParserTest extends StructuredFileParserTest {
                 .hasColumnEnd(220)
                 .hasDescription("some description")
                 .hasSeverity(Severity.ERROR)
-                .hasMessage("some message");
+                .hasMessage("some message")
+                .hasFingerprint("-"); // the fingerprint of the first issue must not be reused
 
         assertThat(report.get(2))
                 .hasFileName("test.txt")

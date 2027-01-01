@@ -239,6 +239,17 @@ class IssueBuilderTest {
         }
     }
 
+    @Test
+    void shouldResetReferenceAndFingerprintAfterBuild() {
+        try (var builder = new IssueBuilder()) {
+            var first =
+                    builder.setReference(REFERENCE).setFingerprint(FINGERPRINT).buildAndClean();
+            assertThat(first).hasReference(REFERENCE).hasFingerprint(FINGERPRINT);
+
+            assertThat(builder.build()).hasReference("").hasFingerprint(UNDEFINED);
+        }
+    }
+
     private void assertThatIssueIsEqualToFilled(final Issue issue) {
         assertThat(issue).isEqualTo(FILLED_ISSUE);
         assertThat(issue).hasFingerprint(FINGERPRINT);
