@@ -911,6 +911,12 @@ class ParsersTest extends ResourceTest {
         findIssuesOfTool(6, "ruff", "ruff.json");
     }
 
+    /** Runs the Biome parser on an output file that contains 14 issues. */
+    @Test
+    void shouldFindAllBiomeIssues() {
+        findIssuesOfTool(14, "biome", "biome.json");
+    }
+
     /** Runs the Black parser on an output file that contains 5 issues. */
     @Test
     void shouldFindAllBlackIssues() {
