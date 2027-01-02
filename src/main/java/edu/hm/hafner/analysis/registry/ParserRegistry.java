@@ -51,6 +51,7 @@ public class ParserRegistry {
         new AquaScannerDescriptor(),
         new ArmccCompilerDescriptor(),
         new BanditDescriptor(),
+        new BiomeDescriptor(),
         new BlackDescriptor(),
         new BluePearlDescriptor(),
         new BrakemanDescriptor(),

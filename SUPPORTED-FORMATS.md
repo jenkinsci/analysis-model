@@ -1,4 +1,4 @@
-<!--- DO NOT EDIT -- Generated at 2026-10-05T13:49:18.288612 - Run the `main` method of `ParserRegistry` to regenerate after changing parsers -- DO NOT EDIT --->
+<!--- DO NOT EDIT -- Generated at 2027-01-02T13:00:09.048027814 - Run the `main` method of `ParserRegistry` to regenerate after changing parsers -- DO NOT EDIT --->
 
 # Supported Report Formats
 
@@ -243,6 +243,27 @@ If your tool is supported, but some properties are missing (icon, URL, etc.), pl
             </td>
             <td>
                 -
+            </td>
+        </tr>
+        <tr>
+            <td>
+                biome
+            </td>
+            <td>
+                <img src="https://biomejs.dev/img/favicon.svg" alt="Biome" height="64" width="64">
+            </td>
+            <td>
+                <a href="https://biomejs.dev">
+                    Biome
+                </a>
+            </td>
+            <td>
+                -
+            </td>
+        </tr>
+        <tr alt="help">
+            <td colspan="4">
+                :bulb: Use commandline <code>biome lint --reporter=json &gt; biome-report.json</code> or <code>biome ci --reporter=json --colors=off &gt; biome-report.json</code> to generate the JSON report.<br/>Note that the JSON reporter of Biome is still experimental.<br/>See <a href='https://biomejs.dev/reference/reporters/'>Biome reporters</a> for usage details.
             </td>
         </tr>
         <tr>
