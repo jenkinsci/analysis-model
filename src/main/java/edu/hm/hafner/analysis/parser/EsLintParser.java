@@ -59,16 +59,24 @@ public class EsLintParser extends JsonIssueParser {
     }
 
     private Issue convertToIssue(final JSONObject jsonIssue, final IssueBuilder issueBuilder) {
+        var lineStart = jsonIssue.optInt("line");
+        var columnStart = jsonIssue.optInt("column");
+        var lineEnd = jsonIssue.optInt("endLine");
+
         return issueBuilder
                 .setType(jsonIssue.optString("ruleId", "None"))
                 .setMessage(jsonIssue.optString("message", "n/a"))
                 .setDescription(formatDescription(jsonIssue))
                 .setSeverity(toSeverity(jsonIssue.optInt("severity")))
-                .setLineStart(jsonIssue.optInt("line"))
-                .setColumnStart(jsonIssue.optInt("column"))
-                .setLineEnd(jsonIssue.optInt("endLine"))
-                .setColumnEnd(jsonIssue.optInt("endColumn"))
+                .setLineStart(lineStart)
+                .setColumnStart(columnStart)
+                .setLineEnd(lineEnd)
+                .setColumnEnd(toLastColumn(jsonIssue.optInt("endColumn"), lineStart == lineEnd ? columnStart : 1))
                 .build();
+    }
+
+    private static int toLastColumn(final int endColumn, final int firstColumn) {
+        return endColumn > firstColumn ? endColumn - 1 : endColumn; // the end column of ESLint is exclusive
     }
 
     private static String formatDescription(final JSONObject jsonIssue) {
