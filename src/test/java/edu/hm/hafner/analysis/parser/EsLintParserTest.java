@@ -140,4 +140,21 @@ class EsLintParserTest extends AbstractParserTest {
                 .hasLineEnd(3)
                 .hasColumnEnd(5);
     }
+
+    @Test
+    void shouldConvertEndColumnOfMultiLineRange() {
+        var report = parseStringContent("""
+                [{"filePath": "multi-line.js", "messages": [
+                  {"ruleId": "no-unused-vars", "severity": 1, "message": "Multi-line range.",
+                   "line": 3, "column": 20, "endLine": 5, "endColumn": 2}
+                ]}]
+                """);
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0))
+                .hasLineStart(3)
+                .hasColumnStart(20)
+                .hasLineEnd(5)
+                .hasColumnEnd(1);
+    }
 }
