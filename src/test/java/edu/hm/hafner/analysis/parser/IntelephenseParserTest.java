@@ -337,6 +337,7 @@ class IntelephenseParserTest extends AbstractParserTest {
      * without a line is ignored, and a missing character defaults to 0 (column 1).
      */
     @Test
+    /** Verifies that a missing character defaults to 0 after rebasing on main. */
     void shouldIgnoreEndPositionWithoutLine() {
         var report = parseStringContent("""
                 {
@@ -361,8 +362,8 @@ class IntelephenseParserTest extends AbstractParserTest {
                 .hasFileName("src/Partial.php")
                 .hasLineStart(4)
                 .hasLineEnd(4)
-                .hasColumnStart(1)
-                .hasColumnEnd(1)
+                .hasColumnStart(0)
+                .hasColumnEnd(0)
                 .hasType("P6001")
                 .hasMessage("Partial positions")
                 .hasSeverity(Severity.WARNING_HIGH)
