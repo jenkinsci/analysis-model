@@ -132,36 +132,53 @@ public abstract class JsonIssueParser extends IssueParser {
         if (range == null) {
             return;
         }
-        var start = optPosition(range, RANGE_START);
-        var end = optPosition(range, RANGE_END);
+
+        var start = Position.fromJson(range.optJSONObject(RANGE_START));
+        var end = Position.fromJson(range.optJSONObject(RANGE_END));
 
         if (start != null) {
-            int startLine = start.optInt(RANGE_LINE);
-            issueBuilder.setLineStart(startLine + 1);
-            if (hasInt(start, RANGE_CHARACTER)) {
-                issueBuilder.setColumnStart(start.optInt(RANGE_CHARACTER) + 1);
-            }
+            issueBuilder.setLineStart(start.line() + 1);
         }
 
         if (end == null) {
+            if (start != null && start.character().isPresent()) {
+                issueBuilder.setColumnStart(start.character().getAsInt() + 1);
+            }
             return;
         }
 
-        int endLine = end.optInt(RANGE_LINE);
-        int endChar = hasInt(end, RANGE_CHARACTER) ? end.optInt(RANGE_CHARACTER) : -1;
-
-        if (start != null && endLine > start.optInt(RANGE_LINE) && endChar == 0) {
-            issueBuilder.setLineEnd(endLine);
+        if (start != null && end.line() > start.line() && end.character().orElse(-1) == 0) {
+            issueBuilder.setLineEnd(end.line());
             return;
         }
 
-        issueBuilder.setLineEnd(endLine + 1);
-        if (endChar >= 0) {
-            int columnEnd = endChar;
-            if (start != null && start.optInt(RANGE_LINE) == endLine && hasInt(start, RANGE_CHARACTER)) {
-                columnEnd = Math.max(columnEnd, start.optInt(RANGE_CHARACTER) + 1);
+        issueBuilder.setLineEnd(end.line() + 1);
+
+        if (start != null && start.character().isPresent() && end.character().isPresent()) {
+            issueBuilder.setColumnStart(start.character().getAsInt() + 1);
+            int columnEnd = end.character().getAsInt();
+            if (start.line() == end.line()) {
+                columnEnd = Math.max(columnEnd, start.character().getAsInt() + 1);
             }
             issueBuilder.setColumnEnd(columnEnd);
+        }
+    }
+
+    private record Position(int line, java.util.OptionalInt character) {
+        @CheckForNull
+        private static Position fromJson(@CheckForNull final JSONObject position) {
+            if (position == null) {
+                return null;
+            }
+            int line = position.optInt(RANGE_LINE, -1);
+            if (line < 0) {
+                return null;
+            }
+            Object rawChar = position.opt(RANGE_CHARACTER);
+            var character = rawChar instanceof Number number
+                    ? java.util.OptionalInt.of(number.intValue())
+                    : java.util.OptionalInt.empty();
+            return new Position(line, character);
         }
     }
 

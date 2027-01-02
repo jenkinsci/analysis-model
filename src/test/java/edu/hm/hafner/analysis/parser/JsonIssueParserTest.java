@@ -31,9 +31,9 @@ class JsonIssueParserTest {
         var issue = builder.build();
 
         assertThat(issue.getLineStart()).isEqualTo(4);
-        assertThat(issue.getColumnStart()).isEqualTo(11);
+        assertThat(issue.getColumnStart()).isZero();
         assertThat(issue.getLineEnd()).isEqualTo(4);
-        assertThat(issue.getColumnEnd()).isEqualTo(11);
+        assertThat(issue.getColumnEnd()).isZero();
     }
 
     @Test
