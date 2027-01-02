@@ -4,6 +4,7 @@ import static edu.hm.hafner.analysis.assertions.Assertions.*;
 
 import edu.hm.hafner.analysis.FileReaderFactory;
 import edu.hm.hafner.analysis.IssueParser;
+import edu.hm.hafner.analysis.Location;
 import edu.hm.hafner.analysis.ParsingException;
 import edu.hm.hafner.analysis.Report;
 import edu.hm.hafner.analysis.Severity;
@@ -12,6 +13,8 @@ import edu.hm.hafner.analysis.registry.AbstractParserTest;
 import edu.hm.hafner.analysis.registry.ParserRegistry;
 import java.nio.file.FileSystems;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Tests the class {@link CfnNagParser}.
@@ -39,11 +42,14 @@ class CfnNagParserTest extends AbstractParserTest {
         softly.assertThat(report.get(1))
                 .hasFileName("templates/public-sg.yaml")
                 .hasLineStart(19)
-                .hasLineEnd(27)
+                .hasLineEnd(19)
                 .hasType("W2")
                 .hasMessage("Security Groups found with cidr open to world on ingress")
                 .hasDescription("Logical resource ID(s): PublicAlbSecurityGroup, PublicAlbIngressRule")
                 .hasSeverity(Severity.WARNING_NORMAL);
+        softly.assertThat(report.get(1).getLocations())
+                .extracting(Location::getLineStart, Location::getLineEnd)
+                .containsExactly(tuple(19, 19), tuple(27, 27));
 
         softly.assertThat(report.get(2))
                 .hasFileName("templates/public-sg.yaml")
@@ -113,6 +119,39 @@ class CfnNagParserTest extends AbstractParserTest {
                 .hasMessage("Single object payload")
                 .hasLineStart(8)
                 .hasLineEnd(8);
+    }
+
+    @ParameterizedTest(name = "line numbers {0} should be mapped to the lines {1}")
+    @CsvSource(delimiter = '|', textBlock = """
+            19, 270       | 19, 270
+            19, 27, 5     | 19, 27, 5
+            19, 19        | 19
+            -1, 19, "n/a" | 19
+            -1            | 0
+            """)
+    void shouldCreateOneLocationForEachLineNumber(final String lineNumbers, final String expectedLines) {
+        var report = parseStringContent("""
+                {
+                  "filename": "template.yml",
+                  "file_results": {
+                    "violations": [
+                      {
+                        "id": "W2",
+                        "type": "WARN",
+                        "message": "Several resources",
+                        "line_numbers": [%s]
+                      }
+                    ]
+                  }
+                }
+                """.formatted(lineNumbers));
+
+        assertThat(report).hasSize(1);
+        assertThat(report.get(0).getLocations())
+                .allMatch(Location::isSingleLine)
+                .allMatch(location -> "template.yml".equals(location.getFileName()))
+                .extracting(location -> String.valueOf(location.getLineStart()))
+                .containsExactly(expectedLines.split(", "));
     }
 
     @Test
